@@ -1,0 +1,77 @@
+{
+  "profile_id": "PROF-CIC-MONDAY-BENIGN-V1",
+  "schema_version": "1.0.0",
+  "created_at_utc": "2026-10-30T03:59:25.221632+00:00",
+  "source_dataset": "CIC-IDS2017",
+  "source_file": "DATASET\\MachineLearningCSV\\MachineLearningCVE\\Monday-WorkingHours.pcap_ISCX.csv",
+  "profile_category": "network",
+  "filtering_criteria": {
+    "label_filter": "benign"
+  },
+  "data_quality": {
+    "total_records_processed": 10000,
+    "records_retained": 10000,
+    "records_filtered_out": 0,
+    "timestamps_valid_count": 0,
+    "min_timestamp_epoch": null,
+    "max_timestamp_epoch": null
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {},
+    "top_ports_distribution": {
+      "443": 0.3781,
+      "53": 0.1968,
+      "80": 0.1427,
+      "123": 0.072,
+      "88": 0.0139,
+      "389": 0.0085,
+      "137": 0.0054,
+      "465": 0.0044,
+      "5353": 0.0036,
+      "138": 0.0034
+    },
+    "connection_state_distribution": {},
+    "endpoint_event_id_distribution": {},
+    "email_domain_distribution": {},
+    "label_counts": {
+      "benign": 10000
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 0.0,
+    "time_span_seconds": 0.0,
+    "think_time_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    },
+    "duration_seconds_distribution": {
+      "count": 10000,
+      "min": 0.0,
+      "max": 119.999876,
+      "mean": 23.686237,
+      "std_dev": 38.726187
+    },
+    "total_bytes_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    }
+  },
+  "manually_selected_parameters": {
+    "inferred_protocol": {
+      "value": "tcp",
+      "justification": "CIC-IDS2017 ML removió la columna Protocol; la mayoría de flujos corporativos son TCP"
+    }
+  },
+  "statistical_limitations": [
+    "Dataset de flujos agregados; no contiene 5-tupla completa (Source IP, Destination IP y Protocol fueron removidos en la exportación ISCX).",
+    "Captura de horario laboral normal (lunes) con tráfico exclusivamente legítimo (BENIGN).",
+    "Perfil filtrado estrictamente por etiqueta 'benign' para evitar contaminación cruzada.",
+    "No fue posible derivar una tasa lambda continua debido a timestamps discretos idénticos o span nulo."
+  ]
+}

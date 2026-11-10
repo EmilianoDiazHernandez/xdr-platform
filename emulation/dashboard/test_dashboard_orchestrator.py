@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 test_dashboard_orchestrator.py - Pruebas Unitarias del Orquestador C2
-Plataforma XDR v9.0.0 | Fase 4: Pruebas de Automatización y Control
+Plataforma XDR v9.0.0 | Orquestación de Escenarios C2
 """
 
 import os
@@ -13,6 +13,13 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
+
+# Mock graceful de Jinja2 si no está disponible en el host local
+try:
+    import jinja2
+except ImportError:
+    mock_jinja = MagicMock()
+    sys.modules["jinja2"] = mock_jinja
 
 # Mock graceful de FastAPI si no está instalado en el host local
 try:
@@ -25,6 +32,7 @@ except ImportError:
     sys.modules["fastapi"] = mock_fa
     sys.modules["fastapi.responses"] = mock_fa.responses
     sys.modules["fastapi.templating"] = mock_fa.templating
+
 
 class TestDashboardOrchestrator(unittest.TestCase):
 
@@ -105,6 +113,7 @@ class TestDashboardOrchestrator(unittest.TestCase):
         urls = [call[0][0] for call in mock_post.call_args_list]
         self.assertTrue(any(u.endswith("/attack/web-exploit") for u in urls))
         self.assertTrue(any(u.endswith("/attack/lateral-smb") for u in urls))
+
 
 if __name__ == "__main__":
     unittest.main()

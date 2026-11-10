@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "generated_at": "2026-10-28T17:28:40.509797+00:00",
+    "source_file": "Microsoft-Windows-Sysmon%4Operational.evtx",
+    "source_relative_path": "DATASET\\evtx-baseline\\Microsoft-Windows-Sysmon%4Operational.evtx",
+    "source_size_bytes": 799084544,
+    "source_size_mb": 762.07,
+    "detected_format": "windows_evtx_binary",
+    "analysis_mode": "sample_bounded",
+    "max_records_limit": 1000,
+    "execution_time_seconds": 11.448,
+    "peak_memory_kb": 33664.29
+  },
+  "audit_counters": {
+    "records_read": 1000,
+    "records_valid": 1000,
+    "records_invalid": 0,
+    "fields_missing_or_unset": 0
+  },
+  "temporal_range": {
+    "ts_start_epoch": 1644329377.919,
+    "ts_end_epoch": 1644342081.263,
+    "iso_start": "2022-02-08T14:09:37.919000+00:00",
+    "iso_end": "2022-02-08T17:41:21.263000+00:00",
+    "span_seconds": 12703.344
+  },
+  "metrics": {
+    "protocols": {
+      "udp": 6,
+      "tcp": 4
+    },
+    "services": {},
+    "connection_states": {},
+    "event_ids": {
+      "7": 435,
+      "12": 333,
+      "13": 148,
+      "10": 47,
+      "9": 11,
+      "3": 10,
+      "5": 4,
+      "11": 4,
+      "22": 3,
+      "1": 3
+    },
+    "top_orig_hosts": {
+      "10.0.2.15": 7,
+      "fe80:0:0:0:e4df:3a73:c155:6426": 2,
+      "10.0.2.255": 1
+    },
+    "top_resp_hosts": {
+      "23.11.206.211": 2,
+      "23.203.78.112": 1,
+      "224.0.0.251": 1,
+      "ff02:0:0:0:0:0:0:fb": 1,
+      "ff02:0:0:0:0:0:1:3": 1,
+      "224.0.0.252": 1,
+      "192.168.0.1": 1,
+      "10.0.2.255": 1,
+      "10.0.2.15": 1
+    },
+    "top_resp_ports": {
+      "80": 4,
+      "5353": 2,
+      "5355": 2,
+      "137": 2
+    },
+    "top_images": {
+      "svchost.exe": 299,
+      "backgroundTaskHost.exe": 254,
+      "MicrosoftEdgeUpdate.exe": 103,
+      "MoUsoCoreWorker.exe": 78,
+      "HxTsr.exe": 57,
+      "mousocoreworker.exe": 55,
+      "sppsvc.exe": 38,
+      "RuntimeBroker.exe": 16,
+      "Explorer.EXE": 13,
+      "taskhostw.exe": 12
+    },
+    "numeric_features": {
+      "duration": {
+        "count": 0,
+        "min": null,
+        "max": null,
+        "mean": null,
+        "std_dev": null
+      },
+      "orig_bytes": {
+        "count": 0,
+        "min": null,
+        "max": null,
+        "mean": null,
+        "std_dev": null
+      },
+      "resp_bytes": {
+        "count": 0,
+        "min": null,
+        "max": null,
+        "mean": null,
+        "std_dev": null
+      },
+      "orig_pkts": {
+        "count": 0,
+        "min": null,
+        "max": null,
+        "mean": null,
+        "std_dev": null
+      },
+      "resp_pkts": {
+        "count": 0,
+        "min": null,
+        "max": null,
+        "mean": null,
+        "std_dev": null
+      }
+    }
+  },
+  "limitations_and_notes": [
+    "Dataset procesado en modo solo lectura mediante streaming estricto.",
+    "Los datos de referencia no fueron modificados ni duplicados.",
+    "Este perfil es un artefacto estad\u00edstico desacoplado del producto XDR."
+  ]
+}

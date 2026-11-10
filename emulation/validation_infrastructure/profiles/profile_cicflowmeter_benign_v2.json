@@ -1,0 +1,82 @@
+{
+  "profile_id": "PROF-CIC-MONDAY-BENIGN-V2",
+  "schema_version": "2.0.0",
+  "created_at_utc": "2026-10-30T04:14:13.272241+00:00",
+  "source_dataset": "CIC-IDS2017",
+  "source_file": "DATASET\\MachineLearningCSV\\MachineLearningCVE\\Monday-WorkingHours.pcap_ISCX.csv",
+  "profile_category": "network",
+  "filtering_criteria": {
+    "label_filter": "benign"
+  },
+  "data_quality": {
+    "total_records_processed": 10000,
+    "records_retained": 10000,
+    "records_filtered_out": 0,
+    "sampling_scope": "SAMPLE_10000_RECORDS_OF_168MB_CSV",
+    "timestamps_valid_count": 0,
+    "min_timestamp_epoch": null,
+    "max_timestamp_epoch": null
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {},
+    "top_ports_distribution": {
+      "443": 0.3781,
+      "53": 0.1968,
+      "80": 0.1427,
+      "123": 0.072,
+      "88": 0.0139,
+      "389": 0.0085,
+      "137": 0.0054,
+      "465": 0.0044,
+      "5353": 0.0036,
+      "138": 0.0034
+    },
+    "connection_state_distribution": {},
+    "endpoint_event_id_distribution": {},
+    "email_domain_distribution": {},
+    "label_counts": {
+      "benign": 10000
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 0.0,
+    "activity_rate_usable_for_generation": false,
+    "time_span_seconds": 0.0,
+    "think_time_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    },
+    "think_time_usable_for_generation": false,
+    "duration_seconds_distribution": {
+      "count": 10000,
+      "min": 0.0,
+      "max": 119.999876,
+      "mean": 23.686237,
+      "std_dev": 38.726187
+    },
+    "total_bytes_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    }
+  },
+  "manually_selected_parameters": {
+    "corporate_workstation_think_time_mu": {
+      "value": 1.0,
+      "justification": "Tiempo de reflexión medio de usuario"
+    }
+  },
+  "statistical_limitations": [
+    "LIMITACIÓN ISCX: La 5-tupla y marcas temporales fueron removidas durante el preprocesamiento ML de ISCX.",
+    "El perfil se restringe rigurosamente a la distribución observada de puertos destino (80, 443, 53) y duraciones de flujo.",
+    "Perfil filtrado estrictamente por etiqueta 'benign' para evitar contaminación cruzada.",
+    "No fue posible derivar una tasa lambda continua debido a timestamps discretos idénticos o span nulo.",
+    "La tasa calculada refleja ráfagas de logging o agregación y NO es apta para generación directa de acciones de usuario.",
+    "Los intervalos temporales provienen de fuentes multi-emisor/dispares y NO representan tiempos de reflexión de un único actor."
+  ]
+}

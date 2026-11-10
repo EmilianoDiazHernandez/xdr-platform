@@ -1,0 +1,2286 @@
+{
+  "orchestration_mode": "OFFLINE_SIMULATED",
+  "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+  "seed": 42,
+  "deterministic_ids": true,
+  "time_horizon_s": 30.0,
+  "actors_count": 11,
+  "total_planned_actions": 28,
+  "is_calibrated": true,
+  "is_anomaly_injected": true,
+  "anomalies_count": 6,
+  "calibrated_parameters": {
+    "profile_sources": {
+      "network": "PROF-IOT23-BENIGN-V2@2.0.0 (IoT-23)",
+      "anomaly": "PROF-IOT23-MALICIOUS-V2@2.0.0 (IoT-23)"
+    },
+    "protocol_weights": {
+      "http": 0.2356,
+      "tcp_db": 0.0785,
+      "dns": 0.4801,
+      "smtp": 0.2057
+    },
+    "port_weights": {
+      "53": 0.4226,
+      "123": 0.2301,
+      "443": 0.1947,
+      "80": 0.1195,
+      "1900": 0.0288,
+      "67": 0.0044
+    },
+    "activity_rate_lambda": 0.2,
+    "think_time_mu": 3.0,
+    "think_time_sigma": 1.5,
+    "min_pause_s": 0.5,
+    "max_pause_s": 15.0,
+    "is_calibrated": true,
+    "is_anomaly_injected": true,
+    "anomaly_spec": {
+      "anomaly_type": "SYN_PROBE_BURST",
+      "source_profile": "PROF-IOT23-MALICIOUS-V2",
+      "target_ports": [
+        "23",
+        "8080",
+        "2323"
+      ],
+      "burst_lambda": 1.5,
+      "burst_interval_s": 0.2,
+      "injected_burst_count": 6,
+      "target_host": "10.20.30.200",
+      "is_synthetic": true
+    },
+    "manual_parameter_justifications": {
+      "activity_rate_lambda": "Tasa fijada manualmente por falta de aplicabilidad directa.",
+      "think_time": "Tiempos de reflexión derivados de think_time_distribution (media empírica: 264.26s) escalados a rango interactivo."
+    },
+    "limitations": [
+      "Captura obtenida en entorno honeypot IoT; representa actividad pasiva de sondeo de red sin navegación humana activa.",
+      "Tráfico predominantemente UDP (NTP puerto 123 y SSDP puerto 1900).",
+      "Perfil filtrado estrictamente por etiqueta 'benign' para evitar contaminación cruzada.",
+      "Infección activa de botnet IoT (Mirai/IRC); tráfico de escaneo masivo TCP SYN a puertos Telnet (23, 2323) y HTTP alterno (8080).",
+      "MUESTRA ACOTADA: Los 5,538 registros retenidos proceden de una muestra secuencial de 10,000 registros del archivo (4,462 descartados por etiqueta benign). No representa la totalidad de los ~1.2M eventos del archivo.",
+      "Sesgo severo: tasa de conexiones artificialmente alta por actividad de escaneo automatizado.",
+      "Perfil filtrado estrictamente por etiqueta 'malicious' para evitar contaminación cruzada."
+    ]
+  },
+  "execution_summary": {
+    "completed_actions": 28,
+    "failed_actions": 0,
+    "skipped_actions": 0,
+    "validation_rejected_actions": 0,
+    "total_recorded_actions": 28
+  },
+  "protocol_results": {
+    "http": {
+      "COMPLETED": 18,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "REJECTED_VALIDATION": 0
+    },
+    "dns": {
+      "COMPLETED": 2,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "REJECTED_VALIDATION": 0
+    },
+    "tcp_db": {
+      "COMPLETED": 7,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "REJECTED_VALIDATION": 0
+    },
+    "smtp": {
+      "COMPLETED": 1,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "REJECTED_VALIDATION": 0
+    }
+  },
+  "temporal_metrics": {
+    "virtual_time_horizon_s": 30.0,
+    "virtual_time_span_s": 24.474977,
+    "process_duration_ms": 0.655,
+    "simulated_vs_wall_clock": "Desacoplado: el tiempo virtual no generó demoras en el host."
+  },
+  "identity_and_zeek_observability": [
+    {
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "protocol": "http",
+      "target_id": "SRV-WEB-ERP",
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-01",
+        "logical_actor": "FINANZAS-PC-01",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "FINANZAS-PC-01",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "protocol": "http",
+      "target_id": "SRV-WEB-INTRANET",
+      "declared_identity": {
+        "actor_id": "WS-RRHH-01",
+        "logical_actor": "RRHH-PC",
+        "declared_source_ip": "10.20.30.104",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.104",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "RRHH-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "protocol": "http",
+      "target_id": "SRV-WEB-INTRANET",
+      "declared_identity": {
+        "actor_id": "WS-MKT-01",
+        "logical_actor": "MARKETING-PC",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "MARKETING-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "protocol": "http",
+      "target_id": "SRV-WEB-ERP",
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-01",
+        "logical_actor": "VENTAS-PC-01",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-01",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "protocol": "http",
+      "target_id": "SRV-WEB-ERP",
+      "declared_identity": {
+        "actor_id": "EXT-CLIENT-WEB",
+        "logical_actor": "EXT-CLIENT-WEB",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": false
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "EXT-CLIENT-WEB",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "protocol": "http",
+      "target_id": "SRV-WEB-ERP",
+      "declared_identity": {
+        "actor_id": "EXT-PARTNER-01",
+        "logical_actor": "PARTNER-EXT",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "PARTNER-EXT",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "protocol": "http",
+      "target_id": "SRV-WEB-INTRANET",
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "protocol": "http",
+      "target_id": "SRV-WEB-INTRANET",
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-02",
+        "logical_actor": "FINANZAS-PC-02",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "FINANZAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "protocol": "dns",
+      "target_id": "SRV-DNS-LOCAL",
+      "declared_identity": {
+        "actor_id": "WS-TI-ADMIN",
+        "logical_actor": "TI-ADMIN-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "udp",
+        "observed_l7_proto": "dns",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "dns.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la IP física de origen."
+      }
+    },
+    {
+      "actor_id": "WS-OPS-01",
+      "logical_actor": "OPERACIONES-PC",
+      "source_ip": "10.20.30.105",
+      "protocol": "dns",
+      "target_id": "SRV-DNS-LOCAL",
+      "declared_identity": {
+        "actor_id": "WS-OPS-01",
+        "logical_actor": "OPERACIONES-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "udp",
+        "observed_l7_proto": "dns",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "dns.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la IP física de origen."
+      }
+    },
+    {
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "protocol": "http",
+      "target_id": "SRV-WEB-ERP",
+      "declared_identity": {
+        "actor_id": "RTR-WAN-ISP",
+        "logical_actor": "ROUTER-ISP-WAN",
+        "declared_source_ip": "185.15.2.3",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.3",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "ROUTER-ISP-WAN",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "protocol": "tcp_db",
+      "target_id": "SRV-DB-PROD",
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "protocol": "smtp",
+      "target_id": "SRV-MAIL-CORP",
+      "declared_identity": {
+        "actor_id": "WS-RRHH-01",
+        "logical_actor": "RRHH-PC",
+        "declared_source_ip": "10.20.30.104",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.104",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "smtp",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "RRHH-PC",
+        "zeek_log_expected": "smtp.log",
+        "notes": "Actor lógico distinguible únicamente dentro del cuerpo DATA RFC 5322."
+      }
+    },
+    {
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "protocol": "tcp_db",
+      "target_id": "SRV-DB-ANALYTICS",
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-01",
+        "logical_actor": "FINANZAS-PC-01",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "protocol": "http",
+      "target_id": "SRV-WEB-INTRANET",
+      "declared_identity": {
+        "actor_id": "WS-TI-ADMIN",
+        "logical_actor": "TI-ADMIN-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "TI-ADMIN-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    }
+  ],
+  "simulation_limitations": [
+    "Los transportes son puramente simulados (mocks en memoria); NO se emitieron paquetes físicos.",
+    "Zeek no fue ejecutado en vivo en esta etapa; la observabilidad describe el comportamiento esperado del sensor.",
+    "En una red corporativa real con Docker, el tráfico intra-LAN (PC -> DB) conmutado en host no es visible por Zeek en router.",
+    "Para DNS y TCP DB, Zeek solo registra la IP física de origen; los actores lógicos concurrentes son indistinguibles a nivel de red.",
+    "Este informe NO constituye certificación de la plataforma XDR ni prueba de detección en vivo."
+  ],
+  "planned_actions": [
+    {
+      "action_id": "ACT-be7e5c-0001",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 1.575391,
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0001",
+          "X-Logical-Actor": "FINANZAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.575391,
+      "completed_at_virtual_s": 1.575391,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0002",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 1.770389,
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0002",
+          "X-Logical-Actor": "RRHH-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.770389,
+      "completed_at_virtual_s": 1.770389,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0003",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 1.796682,
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0003",
+          "X-Logical-Actor": "MARKETING-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.796682,
+      "completed_at_virtual_s": 1.796682,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0004",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 2.235916,
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0004",
+          "X-Logical-Actor": "VENTAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 2.235916,
+      "completed_at_virtual_s": 2.235916,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0005",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 2.330488,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0005",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 2.330488,
+      "completed_at_virtual_s": 2.330488,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0006",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 3.090409,
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0006",
+          "X-Logical-Actor": "PARTNER-EXT"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 3.090409,
+      "completed_at_virtual_s": 3.090409,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0007",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 7.290866,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0007",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.290866,
+      "completed_at_virtual_s": 7.290866,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0008",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 7.39428,
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0008",
+          "X-Logical-Actor": "FINANZAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.39428,
+      "completed_at_virtual_s": 7.39428,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0009",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 7.579392,
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "params": {
+        "port": 53,
+        "query_name": "intranet.corp.local",
+        "qtype": "A",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0009",
+          "X-Logical-Actor": "TI-ADMIN-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.579392,
+      "completed_at_virtual_s": 7.579392,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0010",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 7.74109,
+      "actor_id": "WS-OPS-01",
+      "logical_actor": "OPERACIONES-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "params": {
+        "port": 53,
+        "query_name": "db.corp.local",
+        "qtype": "A",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0010",
+          "X-Logical-Actor": "OPERACIONES-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.74109,
+      "completed_at_virtual_s": 7.74109,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0011",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 8.554162,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0011",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 8.554162,
+      "completed_at_virtual_s": 8.554162,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0012",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 9.220811,
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0012",
+          "X-Logical-Actor": "ROUTER-ISP-WAN"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 9.220811,
+      "completed_at_virtual_s": 9.220811,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0013",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 12.0,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0013",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 12.0,
+      "completed_at_virtual_s": 12.0,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0014",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 12.2,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0014",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 12.2,
+      "completed_at_virtual_s": 12.2,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0015",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 12.4,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0015",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 12.4,
+      "completed_at_virtual_s": 12.4,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0016",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 12.6,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0016",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 12.6,
+      "completed_at_virtual_s": 12.6,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0017",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 12.8,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0017",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 12.8,
+      "completed_at_virtual_s": 12.8,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0018",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 13.0,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Is-Synthetic-Anomaly": "true",
+          "X-Anomaly-Type": "SYN_PROBE_BURST",
+          "X-Provenance-Profile": "PROF-IOT23-MALICIOUS-V2",
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0018",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 13.0,
+      "completed_at_virtual_s": 13.0,
+      "error_message": null,
+      "is_anomaly": true,
+      "anomaly_type": "SYN_PROBE_BURST",
+      "provenance_profile": "PROF-IOT23-MALICIOUS-V2"
+    },
+    {
+      "action_id": "ACT-be7e5c-0019",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 15.61096,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0019",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 15.61096,
+      "completed_at_virtual_s": 15.61096,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0020",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 16.374896,
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0020",
+          "X-Logical-Actor": "ROUTER-ISP-WAN"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 16.374896,
+      "completed_at_virtual_s": 16.374896,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0021",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 18.142429,
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-MAIL-CORP",
+      "target_ip": "172.16.0.20",
+      "protocol": "smtp",
+      "action_type": "SEND_MAIL",
+      "params": {
+        "port": 25,
+        "recipient": "soporte@corp.local",
+        "sender": "rrhh-pc@corp.local",
+        "subject": "Notificación de actividad rutinaria - RRHH-PC",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0021",
+          "X-Logical-Actor": "RRHH-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.142429,
+      "completed_at_virtual_s": 18.142429,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0022",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 18.242175,
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-DB-ANALYTICS",
+      "target_ip": "10.20.30.51",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0022",
+          "X-Logical-Actor": "FINANZAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.242175,
+      "completed_at_virtual_s": 18.242175,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0023",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 18.629322,
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0023",
+          "X-Logical-Actor": "PARTNER-EXT"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.629322,
+      "completed_at_virtual_s": 18.629322,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0024",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 19.11643,
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0024",
+          "X-Logical-Actor": "TI-ADMIN-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 19.11643,
+      "completed_at_virtual_s": 19.11643,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0025",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 19.356057,
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0025",
+          "X-Logical-Actor": "FINANZAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 19.356057,
+      "completed_at_virtual_s": 19.356057,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0026",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 24.054162,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0026",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.054162,
+      "completed_at_virtual_s": 24.054162,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0027",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 24.270609,
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0027",
+          "X-Logical-Actor": "VENTAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.270609,
+      "completed_at_virtual_s": 24.270609,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-be7e5c-0028",
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "virtual_time_s": 24.474977,
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_anom_a2be7e5c",
+          "X-Action-ID": "ACT-be7e5c-0028",
+          "X-Logical-Actor": "MARKETING-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.474977,
+      "completed_at_virtual_s": 24.474977,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    }
+  ],
+  "execution_records": [
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0001",
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 1.575391,
+      "wall_start_epoch": 1794344060.913054,
+      "wall_end_epoch": 1794344060.913078,
+      "latency_ms": 0.024,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-01",
+        "logical_actor": "FINANZAS-PC-01",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "FINANZAS-PC-01",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0002",
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 1.770389,
+      "wall_start_epoch": 1794344060.9130862,
+      "wall_end_epoch": 1794344060.9130943,
+      "latency_ms": 0.008,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-RRHH-01",
+        "logical_actor": "RRHH-PC",
+        "declared_source_ip": "10.20.30.104",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.104",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "RRHH-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0003",
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 1.796682,
+      "wall_start_epoch": 1794344060.9130988,
+      "wall_end_epoch": 1794344060.9131038,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-MKT-01",
+        "logical_actor": "MARKETING-PC",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "MARKETING-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0004",
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 2.235916,
+      "wall_start_epoch": 1794344060.9131072,
+      "wall_end_epoch": 1794344060.9131122,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-01",
+        "logical_actor": "VENTAS-PC-01",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-01",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0005",
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 2.330488,
+      "wall_start_epoch": 1794344060.9131148,
+      "wall_end_epoch": 1794344060.9131196,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "EXT-CLIENT-WEB",
+        "logical_actor": "EXT-CLIENT-WEB",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": false
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "EXT-CLIENT-WEB",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0006",
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 3.090409,
+      "wall_start_epoch": 1794344060.9131224,
+      "wall_end_epoch": 1794344060.913127,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "EXT-PARTNER-01",
+        "logical_actor": "PARTNER-EXT",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "PARTNER-EXT",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0007",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 7.290866,
+      "wall_start_epoch": 1794344060.9131296,
+      "wall_end_epoch": 1794344060.9131339,
+      "latency_ms": 0.004,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0008",
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 7.39428,
+      "wall_start_epoch": 1794344060.9131367,
+      "wall_end_epoch": 1794344060.9131413,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-02",
+        "logical_actor": "FINANZAS-PC-02",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "FINANZAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0009",
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "virtual_time_s": 7.579392,
+      "wall_start_epoch": 1794344060.913144,
+      "wall_end_epoch": 1794344060.9131665,
+      "latency_ms": 0.022,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "rcode": 0,
+        "payload_len": 12
+      },
+      "declared_identity": {
+        "actor_id": "WS-TI-ADMIN",
+        "logical_actor": "TI-ADMIN-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "udp",
+        "observed_l7_proto": "dns",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "dns.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la IP física de origen."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0010",
+      "actor_id": "WS-OPS-01",
+      "logical_actor": "OPERACIONES-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "virtual_time_s": 7.74109,
+      "wall_start_epoch": 1794344060.913171,
+      "wall_end_epoch": 1794344060.9131804,
+      "latency_ms": 0.009,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "rcode": 0,
+        "payload_len": 12
+      },
+      "declared_identity": {
+        "actor_id": "WS-OPS-01",
+        "logical_actor": "OPERACIONES-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "udp",
+        "observed_l7_proto": "dns",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "dns.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la IP física de origen."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0011",
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 8.554162,
+      "wall_start_epoch": 1794344060.9131842,
+      "wall_end_epoch": 1794344060.9131906,
+      "latency_ms": 0.006,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "EXT-CLIENT-WEB",
+        "logical_actor": "EXT-CLIENT-WEB",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": false
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "EXT-CLIENT-WEB",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0012",
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 9.220811,
+      "wall_start_epoch": 1794344060.913194,
+      "wall_end_epoch": 1794344060.913199,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "RTR-WAN-ISP",
+        "logical_actor": "ROUTER-ISP-WAN",
+        "declared_source_ip": "185.15.2.3",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.3",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "ROUTER-ISP-WAN",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0013",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 12.0,
+      "wall_start_epoch": 1794344060.9132018,
+      "wall_end_epoch": 1794344060.9132097,
+      "latency_ms": 0.008,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0014",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 12.2,
+      "wall_start_epoch": 1794344060.913213,
+      "wall_end_epoch": 1794344060.9132187,
+      "latency_ms": 0.006,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0015",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 12.4,
+      "wall_start_epoch": 1794344060.9132218,
+      "wall_end_epoch": 1794344060.913226,
+      "latency_ms": 0.004,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0016",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 12.6,
+      "wall_start_epoch": 1794344060.9132288,
+      "wall_end_epoch": 1794344060.913233,
+      "latency_ms": 0.004,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0017",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 12.8,
+      "wall_start_epoch": 1794344060.913236,
+      "wall_end_epoch": 1794344060.9132407,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0018",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-DB-PROD",
+      "target_ip": "10.20.30.50",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 13.0,
+      "wall_start_epoch": 1794344060.9132435,
+      "wall_end_epoch": 1794344060.913248,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0019",
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 15.61096,
+      "wall_start_epoch": 1794344060.913251,
+      "wall_end_epoch": 1794344060.9132557,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-02",
+        "logical_actor": "VENTAS-PC-02",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0020",
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 16.374896,
+      "wall_start_epoch": 1794344060.913259,
+      "wall_end_epoch": 1794344060.9132636,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "RTR-WAN-ISP",
+        "logical_actor": "ROUTER-ISP-WAN",
+        "declared_source_ip": "185.15.2.3",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.3",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "ROUTER-ISP-WAN",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0021",
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-MAIL-CORP",
+      "target_ip": "172.16.0.20",
+      "protocol": "smtp",
+      "action_type": "SEND_MAIL",
+      "virtual_time_s": 18.142429,
+      "wall_start_epoch": 1794344060.9132683,
+      "wall_end_epoch": 1794344060.9132798,
+      "latency_ms": 0.011,
+      "final_state": "COMPLETED",
+      "status_code": 250,
+      "error_message": null,
+      "telemetry_metadata": {
+        "smtp_code": 250,
+        "response": "250 2.0.0 OK Message queued for simulated delivery"
+      },
+      "declared_identity": {
+        "actor_id": "WS-RRHH-01",
+        "logical_actor": "RRHH-PC",
+        "declared_source_ip": "10.20.30.104",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.104",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "smtp",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "RRHH-PC",
+        "zeek_log_expected": "smtp.log",
+        "notes": "Actor lógico distinguible únicamente dentro del cuerpo DATA RFC 5322."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0022",
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-DB-ANALYTICS",
+      "target_ip": "10.20.30.51",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "virtual_time_s": 18.242175,
+      "wall_start_epoch": 1794344060.9132833,
+      "wall_end_epoch": 1794344060.9132886,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 0,
+      "error_message": null,
+      "telemetry_metadata": {
+        "connected": true,
+        "banner_len": 1
+      },
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-01",
+        "logical_actor": "FINANZAS-PC-01",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "unknown_or_postgres",
+        "l7_attribute_header_present": false,
+        "l7_actor_attribution": null,
+        "zeek_log_expected": "conn.log",
+        "notes": "INOBERSEVABLE en L7 pasivo. Zeek solo registra la conexión L4 entre IPs."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0023",
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 18.629322,
+      "wall_start_epoch": 1794344060.9132917,
+      "wall_end_epoch": 1794344060.9132972,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "EXT-PARTNER-01",
+        "logical_actor": "PARTNER-EXT",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "PARTNER-EXT",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0024",
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 19.11643,
+      "wall_start_epoch": 1794344060.9132998,
+      "wall_end_epoch": 1794344060.9133043,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-TI-ADMIN",
+        "logical_actor": "TI-ADMIN-PC",
+        "declared_source_ip": "10.20.30.105",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.105",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "TI-ADMIN-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0025",
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 19.356057,
+      "wall_start_epoch": 1794344060.9133072,
+      "wall_end_epoch": 1794344060.913312,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-FINANZAS-02",
+        "logical_actor": "FINANZAS-PC-02",
+        "declared_source_ip": "10.20.30.103",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.103",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "FINANZAS-PC-02",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0026",
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 24.054162,
+      "wall_start_epoch": 1794344060.913315,
+      "wall_end_epoch": 1794344060.9133196,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "EXT-CLIENT-WEB",
+        "logical_actor": "EXT-CLIENT-WEB",
+        "declared_source_ip": "185.15.2.2",
+        "shares_physical_interface": false
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "185.15.2.2",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "EXT-CLIENT-WEB",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0027",
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 24.270609,
+      "wall_start_epoch": 1794344060.9133224,
+      "wall_end_epoch": 1794344060.9133275,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-VENTAS-01",
+        "logical_actor": "VENTAS-PC-01",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "VENTAS-PC-01",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    },
+    {
+      "run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+      "action_id": "ACT-be7e5c-0028",
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "virtual_time_s": 24.474977,
+      "wall_start_epoch": 1794344060.91333,
+      "wall_end_epoch": 1794344060.913335,
+      "latency_ms": 0.005,
+      "final_state": "COMPLETED",
+      "status_code": 200,
+      "error_message": null,
+      "telemetry_metadata": {
+        "bytes_received": 45,
+        "status": 200
+      },
+      "declared_identity": {
+        "actor_id": "WS-MKT-01",
+        "logical_actor": "MARKETING-PC",
+        "declared_source_ip": "10.20.30.101",
+        "shares_physical_interface": true
+      },
+      "zeek_observable_identity": {
+        "observed_l3_orig_h": "10.20.30.101",
+        "observed_l4_proto": "tcp",
+        "observed_l7_proto": "http",
+        "l7_attribute_header_present": true,
+        "l7_actor_attribution": "MARKETING-PC",
+        "zeek_log_expected": "http.log",
+        "notes": "Actor lógico distinguible si Zeek registra la cabecera X-Logical-Actor."
+      }
+    }
+  ],
+  "reproducibility_hash": "26a5b2c55a190d6486d81531f06095d52006bfb2716b1e19cdd0996a437b6bff",
+  "scenario_name": "ESCENARIO_B_ANOMALIA_INYECTADA",
+  "scenario_description": "Escenario corporativo con inyección de ráfaga sintética de sondeo TCP SYN basada en profile_iot23_malicious_v2. Acciones anómalas explícitamente etiquetadas."
+}

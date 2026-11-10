@@ -1,0 +1,78 @@
+{
+  "profile_id": "PROF-EMAIL-SPAMASSASSIN-V1",
+  "schema_version": "1.0.0",
+  "created_at_utc": "2026-10-30T03:59:25.845433+00:00",
+  "source_dataset": "SpamAssassin",
+  "source_file": "DATASET\\SpamAssasin\\spam",
+  "profile_category": "email",
+  "filtering_criteria": {
+    "label_filter": "malicious"
+  },
+  "data_quality": {
+    "total_records_processed": 501,
+    "records_retained": 501,
+    "records_filtered_out": 0,
+    "timestamps_valid_count": 484,
+    "min_timestamp_epoch": 995014382.0,
+    "max_timestamp_epoch": 1602180096.0
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {
+      "smtp": 1.0
+    },
+    "top_ports_distribution": {},
+    "connection_state_distribution": {},
+    "endpoint_event_id_distribution": {},
+    "email_domain_distribution": {
+      "yahoo.com": 0.096,
+      "hotmail.com": 0.096,
+      "insiq.us": 0.054,
+      "sendgreatoffers.com": 0.03,
+      "eudoramail.com": 0.022,
+      "mail.com": 0.02,
+      "aol.com": 0.02,
+      "flashmail.com": 0.016,
+      "netscape.net": 0.016,
+      "caramail.com": 0.016
+    },
+    "label_counts": {
+      "malicious": 501
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 1e-06,
+    "time_span_seconds": 607165714.0,
+    "think_time_distribution": {
+      "count": 45,
+      "min": 0.0,
+      "max": 3436.0,
+      "mean": 1509.488889,
+      "std_dev": 1010.488037
+    },
+    "duration_seconds_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    },
+    "total_bytes_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    }
+  },
+  "manually_selected_parameters": {
+    "corporate_recipient_domain": {
+      "value": "corp.local",
+      "justification": "Dominio interno de la topología corporativa simulada"
+    }
+  },
+  "statistical_limitations": [
+    "Colección histórica de correos spam (2002-2005); cabeceras SMTP obsoletas y fechas dispares.",
+    "Permite caracterizar longitudes de asunto, dominios de remitentes maliciosos y formatos RFC 822.",
+    "Perfil filtrado estrictamente por etiqueta 'malicious' para evitar contaminación cruzada."
+  ]
+}

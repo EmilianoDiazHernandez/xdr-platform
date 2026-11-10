@@ -1,0 +1,87 @@
+{
+  "profile_id": "PROF-SYSMON-BASELINE-V1",
+  "schema_version": "1.0.0",
+  "created_at_utc": "2026-10-30T03:59:25.081178+00:00",
+  "source_dataset": "Sysmon-Baseline",
+  "source_file": "DATASET\\evtx-baseline\\Microsoft-Windows-Sysmon%4Operational.evtx",
+  "profile_category": "endpoint",
+  "filtering_criteria": {
+    "label_filter": "benign"
+  },
+  "data_quality": {
+    "total_records_processed": 2000,
+    "records_retained": 2000,
+    "records_filtered_out": 0,
+    "timestamps_valid_count": 2000,
+    "min_timestamp_epoch": 1644320478.949141,
+    "max_timestamp_epoch": 1644320482.064117
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {
+      "tcp": 0.4737,
+      "udp": 0.3684,
+      "dns": 0.1579
+    },
+    "top_ports_distribution": {
+      "80": 0.4375,
+      "5353": 0.125,
+      "5355": 0.125,
+      "137": 0.125,
+      "443": 0.125,
+      "1900": 0.0625
+    },
+    "connection_state_distribution": {},
+    "endpoint_event_id_distribution": {
+      "7": 0.3975,
+      "12": 0.3205,
+      "13": 0.2,
+      "10": 0.0395,
+      "9": 0.0105,
+      "3": 0.008,
+      "18": 0.0065,
+      "11": 0.006,
+      "26": 0.0045,
+      "1": 0.003
+    },
+    "email_domain_distribution": {},
+    "label_counts": {
+      "benign": 2000
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 642.059536,
+    "time_span_seconds": 3.115,
+    "think_time_distribution": {
+      "count": 1999,
+      "min": 7e-06,
+      "max": 0.2218,
+      "mean": 0.001558,
+      "std_dev": 0.006481
+    },
+    "duration_seconds_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    },
+    "total_bytes_distribution": {
+      "count": 0,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "std_dev": null
+    }
+  },
+  "manually_selected_parameters": {
+    "process_execution_batch_size": {
+      "value": 1,
+      "justification": "Ejecución secuencial estándar de procesos de endpoint"
+    }
+  },
+  "statistical_limitations": [
+    "Telemetría de endpoint Windows 10 en reposo/operación normal sin ataques inyectados.",
+    "Predominan eventos de carga de librerías (EventID 7) y cambios de registro (EventID 12 y 13).",
+    "Perfil filtrado estrictamente por etiqueta 'benign' para evitar contaminación cruzada."
+  ]
+}

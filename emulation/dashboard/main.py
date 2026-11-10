@@ -13,7 +13,10 @@ app = FastAPI(title="Lab Dashboard C2 - Orchestrator", version="2.0.0")
 
 # Motor de plantillas (Jinja2)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+try:
+    templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+except (AssertionError, Exception):
+    templates = None
 
 # Configuración de URLs y Direcciones de la Topología
 ATTACKER_URL = os.getenv("ATTACKER_URL", "http://xdr-emu-attacker:5000")
@@ -44,6 +47,8 @@ TOPOLOGY_MODE = os.getenv("TOPOLOGY_MODE", "BASE")
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     """Renderiza el Lab Dashboard."""
+    if templates is None:
+        return HTMLResponse("<h1>Lab Dashboard C2</h1>")
     is_15_nodes = TOPOLOGY_MODE == "15_NODES" or len(WORKSTATIONS_LIST) > 1
     return templates.TemplateResponse(
         request=request, 
@@ -328,3 +333,52 @@ def attack_lateral():
     except Exception as e:
         logger.error(f"Fallo durante la orquestación de Movimiento Lateral: {e}")
         return {"status": "error", "message": f"Error en orquestación de Movimiento Lateral: {str(e)}"}
+
+
+# =========================================================================
+# ESCENARIO MEJORADO: TRÁFICO BENIGNO CALIBRADO SIMPY (15 NODOS)
+# =========================================================================
+
+try:
+    import simpy_15nodes_orchestrator
+except (ImportError, ModuleNotFoundError):
+    try:
+        from . import simpy_15nodes_orchestrator
+    except Exception:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import simpy_15nodes_orchestrator
+
+
+@app.get("/api/scenarios/15-nodes-calibrated/preflight")
+def scenario_15_nodes_calibrated_preflight():
+    """Ejecuta el chequeo previo de salud sobre los 15 dispositivos de la red."""
+    return simpy_15nodes_orchestrator.preflight_check_15nodes()
+
+
+@app.get("/api/scenarios/15-nodes-calibrated/status")
+def scenario_15_nodes_calibrated_status():
+    """Retorna el estado de ejecución y veredicto del escenario calibrado SimPy de 15 nodos."""
+    return simpy_15nodes_orchestrator.get_orchestrator_status()
+
+
+@app.post("/api/scenarios/15-nodes-calibrated/execute")
+@app.post("/api/normal/15-nodes-calibrated")
+def execute_15_nodes_calibrated():
+    """
+    Ejecuta el Escenario Benigno Calibrado SimPy en los 15 dispositivos en modo continuo e indefinido:
+    - Ruido gaussiano y aleatoriedad en tamaños de paquetes (CTU-13/IoT-23 y Sysmon EVTX).
+    - Participación continua de los 15 nodos (Router+Zeek, Router ISP, Partner WAN, 3 Switches,
+      3 Servidores DMZ, 2 Bases de Datos y 4 Workstations).
+    - Conexiones horizontales Inter-PC (Este-Oeste).
+    - Garantía de prob_anomalia < 0.01 y Severidad Azul Normal (Sin alertas verdes/amarillas).
+    """
+    logger.info("Disparando ejecución continua e indefinida de Escenario Calibrado SimPy (15 Nodos)...")
+    return simpy_15nodes_orchestrator.run_15nodes_calibrated_simulation(continuous=True)
+
+
+@app.post("/api/scenarios/15-nodes-calibrated/stop")
+def stop_15_nodes_calibrated():
+    """Detiene la simulación continua e indefinida SimPy de 15 nodos."""
+    logger.info("Deteniendo simulación continua SimPy (15 Nodos)...")
+    return simpy_15nodes_orchestrator.stop_15nodes_calibrated_simulation()

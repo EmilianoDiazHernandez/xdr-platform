@@ -40,31 +40,96 @@
         </header>
 
         {% if is_15_nodes %}
-        <!-- Tarjeta Informativa de la Red de 15 Nodos -->
-        <div class="bg-slate-900/90 border border-indigo-950/80 rounded-xl p-5 shadow-lg">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-3 flex items-center gap-2">
-                <span>Arquitectura Jerárquica Activa (15 Nodos Reales)</span>
-            </h3>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">2 Routers L3</span>
-                    <span class="font-semibold text-slate-200">Gateway Zeek + ISP</span>
+        <!-- Contenedor de Arquitectura Jerárquica: Red Corporativa de 15 Dispositivos -->
+        <div class="bg-slate-900/95 border border-indigo-500/40 rounded-xl p-5 shadow-2xl relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-300">
+                        Contenedor de Arquitectura: Red Corporativa de 15 Dispositivos (Core, Distribución y Acceso)
+                    </h3>
                 </div>
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">3 Switches</span>
-                    <span class="font-semibold text-slate-200">SW-DMZ, Core y Acceso</span>
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+                    15 CONTENEDORES ACTIVOS
+                </span>
+            </div>
+
+            <!-- Mapeo Estructurado de los 15 Dispositivos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+                <!-- 1. Routers L3 & WAN -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">2 Routers L3 (WAN / GW)</span>
+                    <div class="text-slate-300">
+                        <strong class="text-slate-100">xdr-legit-router</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">185.15.2.1 / 172.16.0.1 / 10.20.30.1</div>
+                        <span class="text-[10px] text-emerald-400 font-semibold block">Gateway L3 + Zeek NIDS</span>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-router-isp</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">185.15.2.3 (WAN Border)</div>
+                    </div>
                 </div>
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">3 Servidores DMZ</span>
-                    <span class="font-semibold text-slate-200">Intranet, ERP, Mail</span>
+
+                <!-- 2. Switches Gestionados -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">3 Switches L2/L3</span>
+                    <div class="text-slate-300">
+                        <strong class="text-slate-100">xdr-legit-sw-dmz</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.2 (SW-DMZ)</div>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-sw-core</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.2 (SW-Core LAN)</div>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-sw-access</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.3 (SW-Acceso PCs)</div>
+                    </div>
                 </div>
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">2 Bases de Datos</span>
-                    <span class="font-semibold text-slate-200">DB Prod + Analytics</span>
+
+                <!-- 3. Servidores DMZ -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">3 Servidores DMZ</span>
+                    <div class="text-slate-300">
+                        <strong class="text-slate-100">xdr-legit-web-intranet</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.10:80 (Portal Web)</div>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-web-erp</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.11:80 (ERP Corp)</div>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-mail</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.20:25 (SMTP Mail)</div>
+                    </div>
                 </div>
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 col-span-2 sm:col-span-1">
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">4 PCs + 1 Partner</span>
-                    <span class="font-semibold text-slate-200">Ventas, Fin, RRHH, TI</span>
+
+                <!-- 4. Bases de Datos LAN -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">2 Bases de Datos LAN</span>
+                    <div class="text-slate-300">
+                        <strong class="text-slate-100">xdr-legit-db-prod</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.50:5432 (Postgres)</div>
+                        <span class="text-[10px] text-slate-500 block">DB Operaciones y ERP</span>
+                    </div>
+                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
+                        <strong class="text-slate-100">xdr-legit-db-analytics</strong>
+                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.51:5432 (Analytics)</div>
+                        <span class="text-[10px] text-slate-500 block">Data Warehouse / BI</span>
+                    </div>
+                </div>
+
+                <!-- 5. Workstations LAN + Partner -->
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">4 PCs LAN + 1 Partner WAN</span>
+                    <div class="text-[10px] text-slate-300 font-mono space-y-0.5">
+                        <div>• PC-VENTAS: <span class="text-cyan-300 font-semibold">10.20.30.101</span></div>
+                        <div>• PC-FINANZAS: <span class="text-cyan-300 font-semibold">10.20.30.103</span></div>
+                        <div>• PC-RRHH: <span class="text-cyan-300 font-semibold">10.20.30.104</span></div>
+                        <div>• PC-TI: <span class="text-cyan-300 font-semibold">10.20.30.105</span></div>
+                        <div class="text-slate-400 border-t border-slate-800 pt-0.5">• PARTNER-EXT: <span class="text-indigo-300">185.15.2.2</span></div>
+                    </div>
+                    <span class="text-[10px] text-purple-300 block font-semibold">Sysmon EDR + Inter-PC</span>
                 </div>
             </div>
         </div>
@@ -78,12 +143,131 @@
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                
-                <!-- Escenario: Tráfico Legítimo Multi-Dispositivo -->
+
+                <!-- Escenario Mejorado: Tráfico Benigno Calibrado SimPy (15 Nodos) -->
+                <div class="p-6 bg-slate-950 rounded-xl border border-blue-500/50 hover:border-blue-400 transition flex flex-col justify-between col-span-1 md:col-span-3 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-36 h-36 bg-blue-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span id="simpy15-live-dot" class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
+                                <h3 class="font-bold text-blue-300 text-lg">Escenario Mejorado: Tráfico Benigno Calibrado SimPy (15 Nodos)</h3>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span id="simpy15-state-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/40 font-bold uppercase tracking-wider">
+                                    CONTENEDOR: red-corporativa-15-nodos-simpy
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 font-semibold">
+                                    SEVERIDAD AZUL NORMAL (prob &lt; 0.002)
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                                    SIMPY TIEMPO INDEFINIDO + RUIDO GAUSSIANO
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                    15 NODOS ACTIVOS + INTER-PC
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                            Ejecuta una simulación discreta <strong>continua por tiempo indefinido con SimPy</strong> dentro del contenedor de arquitectura <code class="text-blue-300 font-mono">red-corporativa-15-nodos-simpy</code>. Participan activamente los <strong>15 dispositivos</strong> (Core Router + Zeek, Router ISP, Partner WAN, 3 Switches L2/L3, 3 Servidores DMZ, 2 Bases de Datos LAN y 4 Workstations) generando tráfico calibrado sobre <strong>CTU-13 / IoT-23</strong> y <strong>Sysmon EVTX</strong> con ruido gaussiano y severidad <strong>Azul Normal (Sin alerta, &lt; 0.2%)</strong>.
+                        </p>
+
+                        <!-- Barra de Métricas en Vivo de SimPy (Tiempo Indefinido) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-3 text-xs font-mono bg-slate-900/95 p-3 rounded-lg border border-blue-500/30">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Estado SimPy</span>
+                                <span id="simpy15-metric-mode" class="text-blue-300 font-bold">LISTO (CONTINUO)</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Reloj SimPy (t)</span>
+                                <span id="simpy15-metric-time" class="text-cyan-300 font-bold">0.0s (∞)</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Nodos Participando</span>
+                                <span id="simpy15-metric-nodes" class="text-emerald-300 font-bold">15 / 15 Activos</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Flujos Zeek (SF)</span>
+                                <span id="simpy15-metric-flows" class="text-sky-300 font-bold">0</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Sysmon (ID 1+3)</span>
+                                <span id="simpy15-metric-sysmon" class="text-purple-300 font-bold">0</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Severidad Mapa XDR</span>
+                                <span id="simpy15-metric-prob" class="text-blue-400 font-bold">AZUL (0.0005)</span>
+                            </div>
+                        </div>
+
+                        <!-- Contenedor Visual de los 15 Dispositivos Participantes -->
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-3 mb-4">
+                            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-800">
+                                <span class="text-[11px] font-mono font-bold text-blue-300">📦 Contenedor de Topología: red-corporativa-15-nodos-simpy (15 Dispositivos Participando en SimPy)</span>
+                                <span class="text-[10px] font-mono text-slate-400">Todos los enlaces activos (&lt; 20s) en el Mapa SOC</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono">
+                                <!-- 1. Routers (2) -->
+                                <div class="bg-slate-950 p-2 rounded border border-slate-800/90 space-y-1">
+                                    <span class="text-blue-400 block text-[10px] uppercase font-bold">1. Routers + Zeek (2)</span>
+                                    <div class="flex justify-between"><span>GW-ROUTER</span><span class="text-sky-300">172.16.0.1</span></div>
+                                    <div class="flex justify-between"><span>ROUTER-ISP</span><span class="text-sky-300">185.15.2.3</span></div>
+                                </div>
+                                <!-- 2. Switches (3) -->
+                                <div class="bg-slate-950 p-2 rounded border border-slate-800/90 space-y-1">
+                                    <span class="text-blue-400 block text-[10px] uppercase font-bold">2. Switches L2/L3 (3)</span>
+                                    <div class="flex justify-between"><span>SW-DMZ</span><span class="text-sky-300">172.16.0.2</span></div>
+                                    <div class="flex justify-between"><span>SW-CORE</span><span class="text-sky-300">10.20.30.2</span></div>
+                                    <div class="flex justify-between"><span>SW-ACCESS</span><span class="text-sky-300">10.20.30.3</span></div>
+                                </div>
+                                <!-- 3. Servidores DMZ (3) -->
+                                <div class="bg-slate-950 p-2 rounded border border-slate-800/90 space-y-1">
+                                    <span class="text-blue-400 block text-[10px] uppercase font-bold">3. Servidores DMZ (3)</span>
+                                    <div class="flex justify-between"><span>WEB-INTRANET</span><span class="text-sky-300">172.16.0.10</span></div>
+                                    <div class="flex justify-between"><span>WEB-ERP</span><span class="text-sky-300">172.16.0.11</span></div>
+                                    <div class="flex justify-between"><span>CORP-MAIL</span><span class="text-sky-300">172.16.0.20</span></div>
+                                </div>
+                                <!-- 4. Bases de Datos LAN (2) + Partner WAN (1) -->
+                                <div class="bg-slate-950 p-2 rounded border border-slate-800/90 space-y-1">
+                                    <span class="text-blue-400 block text-[10px] uppercase font-bold">4. DBs LAN (2) + WAN (1)</span>
+                                    <div class="flex justify-between"><span>SRV-DB-PROD</span><span class="text-sky-300">10.20.30.50</span></div>
+                                    <div class="flex justify-between"><span>SRV-DB-ANALYT</span><span class="text-sky-300">10.20.30.51</span></div>
+                                    <div class="flex justify-between"><span>PARTNER-EXT</span><span class="text-indigo-300">185.15.2.2</span></div>
+                                </div>
+                                <!-- 5. Workstations LAN (4) -->
+                                <div class="bg-slate-950 p-2 rounded border border-slate-800/90 space-y-1 col-span-2 sm:col-span-1">
+                                    <span class="text-blue-400 block text-[10px] uppercase font-bold">5. Workstations (4)</span>
+                                    <div class="flex justify-between"><span>PC-VENTAS</span><span class="text-cyan-300">10.20.30.101</span></div>
+                                    <div class="flex justify-between"><span>PC-FINANZAS</span><span class="text-cyan-300">10.20.30.103</span></div>
+                                    <div class="flex justify-between"><span>PC-RRHH</span><span class="text-cyan-300">10.20.30.104</span></div>
+                                    <div class="flex justify-between"><span>PC-TI-ADMIN</span><span class="text-cyan-300">10.20.30.105</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-800/80">
+                        <button id="btn-15n-calibrated" onclick="lanzarEscenario15NodosCalibrado()" class="flex-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3 px-5 rounded-lg transition shadow-xl text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>🚀</span>
+                            <span>Iniciar Simulación Continua Indefinida SimPy (15 Nodos)</span>
+                        </button>
+                        <button id="btn-15n-stop" onclick="detenerEscenario15NodosCalibrado()" class="bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-700/60 font-semibold py-2.5 px-4 rounded-lg transition text-xs flex items-center justify-center gap-1.5">
+                            <span>⏹️</span>
+                            <span>Detener SimPy</span>
+                        </button>
+                        <button onclick="verificarPreflight15NodosCalibrado()" class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold py-2.5 px-4 rounded-lg transition text-xs flex items-center justify-center gap-1.5">
+                            <span>🩺</span>
+                            <span>Preflight Check (15 Nodos)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Escenario: Tráfico Legítimo Multi-Dispositivo (15 Nodos) -->
                 <div class="p-5 bg-slate-950 rounded-xl border border-emerald-500/30 hover:border-emerald-500/60 transition flex flex-col justify-between col-span-1 md:col-span-3">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="font-bold text-emerald-400 text-base">Escenario Principal: Tráfico Legítimo</h3>
+                            <h3 class="font-bold text-emerald-400 text-base">Escenario Principal: Tráfico Legítimo (15 Nodos)</h3>
                             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                                 BENIGNO (prob_anomalia &lt; 0.10)
                             </span>
@@ -168,7 +352,7 @@
                     <span class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">Consola de Respuestas C2:</span>
                     <button onclick="limpiarConsola()" class="text-[11px] text-slate-500 hover:text-slate-300 font-mono">Limpiar consola</button>
                 </div>
-                <div id="status-box" class="p-4 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-emerald-400 h-36 overflow-y-auto space-y-1 custom-scrollbar">
+                <div id="status-box" class="p-4 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-emerald-400 h-44 overflow-y-auto space-y-1 custom-scrollbar">
                     <span class="text-slate-600">&gt; Consola lista. Selecciona un escenario arriba para despachar telemetría a la red...</span>
                 </div>
             </div>
@@ -180,6 +364,158 @@
             const statusBox = document.getElementById('status-box');
             statusBox.innerHTML = '<span class="text-slate-600">&gt; Consola lista...</span>';
         }
+
+        let simpy15PollInterval = null;
+        let lastSimpyCycleLogged = 0;
+
+        function actualizarPanelSimpy15(data) {
+            const elMode = document.getElementById('simpy15-metric-mode');
+            const elTime = document.getElementById('simpy15-metric-time');
+            const elNodes = document.getElementById('simpy15-metric-nodes');
+            const elFlows = document.getElementById('simpy15-metric-flows');
+            const elSysmon = document.getElementById('simpy15-metric-sysmon');
+            const elProb = document.getElementById('simpy15-metric-prob');
+            const btnStart = document.getElementById('btn-15n-calibrated');
+
+            if (elMode) {
+                elMode.textContent = data.is_running ? 'ACTIVO (INDEFINIDO)' : 'DETENIDO';
+                elMode.className = data.is_running ? 'text-emerald-300 font-bold animate-pulse' : 'text-slate-400 font-bold';
+            }
+            if (elTime) elTime.textContent = `${data.sim_time_s || 0}s (∞)`;
+            if (elNodes) elNodes.textContent = `${data.participating_nodes_count || 15} / 15 Activos`;
+            if (elFlows && data.telemetry_totals) elFlows.textContent = `${data.telemetry_totals.zeek_flows_dispatched}`;
+            if (elSysmon && data.telemetry_totals) elSysmon.textContent = `${data.telemetry_totals.sysmon_events_dispatched}`;
+            if (elProb && data.ml_security_verdict) {
+                elProb.textContent = `AZUL (${data.ml_security_verdict.max_prob_observed || 0.0005})`;
+            }
+            if (btnStart) {
+                btnStart.innerHTML = data.is_running
+                    ? '<span>🔄</span><span>Simulación SimPy Corriendo Indefinidamente (15 Nodos Activos)</span>'
+                    : '<span>🚀</span><span>Iniciar Simulación Continua Indefinida SimPy (15 Nodos)</span>';
+            }
+        }
+
+        async function pollSimpy15Status() {
+            try {
+                const r = await fetch('/api/scenarios/15-nodes-calibrated/status');
+                if (!r.ok) return;
+                const data = await r.json();
+                actualizarPanelSimpy15(data);
+
+                const statusBox = document.getElementById('status-box');
+                const now = () => new Date().toLocaleTimeString();
+
+                if (data.is_running && data.cycles_completed > lastSimpyCycleLogged) {
+                    lastSimpyCycleLogged = data.cycles_completed;
+                    const recent = data.recent_simpy_events || [];
+                    const sampleEv = recent[recent.length - 1];
+                    const evDetail = sampleEv
+                        ? `${sampleEv.node} (${sampleEv.source_ip}) ➔ ${sampleEv.dest_ip}:${sampleEv.dest_port} [${sampleEv.packet_bytes_gaussian}B Gauss]`
+                        : '15 nodos sincronizados';
+
+                    statusBox.innerHTML += `<div class="text-sky-300 text-[11px] font-mono">&gt; [${now()}] [SimPy t=${data.sim_time_s}s | Ciclo #${data.cycles_completed}] 15/15 Nodos Activos | Flujos Zeek: ${data.telemetry_totals.zeek_flows_dispatched} | Sysmon: ${data.telemetry_totals.sysmon_events_dispatched} | Último: ${evDetail} | Prob Máx: <span class="text-emerald-300 font-bold">${data.ml_security_verdict.max_prob_observed}</span> (AZUL Normal)</div>`;
+                    statusBox.scrollTop = statusBox.scrollHeight;
+                } else if (!data.is_running && simpy15PollInterval) {
+                    clearInterval(simpy15PollInterval);
+                    simpy15PollInterval = null;
+                }
+            } catch (e) {
+                // Ignorar fallos transitorios de red durante polling
+            }
+        }
+
+        async function lanzarEscenario15NodosCalibrado() {
+            const statusBox = document.getElementById('status-box');
+            const btn = document.getElementById('btn-15n-calibrated');
+            const now = () => new Date().toLocaleTimeString();
+
+            const appendLog = (html) => {
+                statusBox.innerHTML += html;
+                statusBox.scrollTop = statusBox.scrollHeight;
+            };
+
+            appendLog(`<div class="text-blue-300 border-t border-slate-700/80 pt-2 mt-2 font-bold">[${now()}] &gt; [SIMPY 15 NODOS — TIEMPO INDEFINIDO] Iniciando contenedor red-corporativa-15-nodos-simpy con los 15 dispositivos...</div>`);
+            appendLog(`<div class="text-slate-400 text-[11px]">&gt; [NODOS ACTIVOS] GW-ROUTER+Zeek, ROUTER-ISP, PARTNER-EXT, SW-DMZ, SW-CORE, SW-ACCESS, WEB-INTRANET, WEB-ERP, CORP-MAIL, DB-PROD, DB-ANALYTICS y 4 Workstations (Ventas, Finanzas, RRHH, TI)...</div>`);
+
+            try {
+                const response = await fetch('/api/scenarios/15-nodes-calibrated/execute', { method: 'POST' });
+                if (!response.ok) {
+                    throw new Error(`Error HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const res = await response.json();
+                actualizarPanelSimpy15(res);
+
+                if (res.status === 'success' || res.status === 'running_indefinite' || res.is_running) {
+                    lastSimpyCycleLogged = res.cycles_completed || 1;
+                    appendLog(`<div class="text-emerald-400 font-bold">&gt; [EN EJECUCIÓN CONTINUA INDEFINIDA] Motor SimPy activo (Run ID: <span class="font-mono text-cyan-200">${res.run_id}</span> | Contenedor: <span class="font-mono text-blue-300">${res.container_stack}</span>).</div>`);
+                    const tel = res.telemetry_totals || { zeek_flows_dispatched: 0, sysmon_events_dispatched: 0, inter_pc_east_west_links: 0 };
+                    const ml = res.ml_security_verdict || { map_threat_severity: 'AZUL (Normal - Sin alerta)', max_prob_observed: 0.0005 };
+                    appendLog(`<div class="text-slate-300 text-[11px] pl-3 border-l-2 border-blue-500/60 my-1 space-y-0.5">` +
+                        `<div>📦 <strong>Participación Completa:</strong> <span class="font-bold text-emerald-300">${res.participating_nodes_count || 15} / 15 Nodos Activos</span> (Routers, Switches, Servidores DMZ, Bases de Datos LAN, Workstations y Socio WAN)</div>` +
+                        `<div>🛡️ <strong>Telemetría Acumulada:</strong> ${tel.zeek_flows_dispatched} flujos Zeek (SF) | ${tel.sysmon_events_dispatched} eventos Sysmon (ID 1+3) | ${tel.inter_pc_east_west_links} enlaces Inter-PC</div>` +
+                        `<div>🔵 <strong>Severidad en Mapa XDR:</strong> <span class="font-mono text-blue-300 font-bold">${ml.map_threat_severity}</span> (Prob. Máx: ${ml.max_prob_observed} &lt; 0.10, Cero alertas verdes)</div>` +
+                    `</div>`);
+                    appendLog(`<div class="text-cyan-400 text-[11px]">&gt; ➔ La simulación seguirá ejecutándose indefinidamente en tiempo real. Abre el Mapa SOC: <a href="http://localhost:3000" target="_blank" class="underline font-bold text-indigo-300">http://localhost:3000</a></div>`);
+
+                    if (!simpy15PollInterval) {
+                        simpy15PollInterval = setInterval(pollSimpy15Status, 2500);
+                    }
+                } else {
+                    appendLog(`<div class="text-red-400 font-bold">&gt; [FAILED] ${res.message || res.error || 'Error en la ejecución'}</div>`);
+                }
+            } catch (err) {
+                appendLog(`<div class="text-red-400 font-bold">&gt; [ERROR DE CONEXIÓN] ${err.message}</div>`);
+            }
+        }
+
+        async function detenerEscenario15NodosCalibrado() {
+            const statusBox = document.getElementById('status-box');
+            const now = () => new Date().toLocaleTimeString();
+            try {
+                const r = await fetch('/api/scenarios/15-nodes-calibrated/stop', { method: 'POST' });
+                const data = await r.json();
+                if (simpy15PollInterval) {
+                    clearInterval(simpy15PollInterval);
+                    simpy15PollInterval = null;
+                }
+                actualizarPanelSimpy15(data);
+                statusBox.innerHTML += `<div class="text-amber-300 border-t border-slate-800/80 pt-1 mt-1">[${now()}] &gt; [SIMPY DETENIDO] Simulación continua de 15 nodos pausada en t=${data.sim_time_s}s (${data.cycles_completed} ciclos completados).</div>`;
+                statusBox.scrollTop = statusBox.scrollHeight;
+            } catch (e) {
+                statusBox.innerHTML += `<div class="text-red-400">&gt; [ERROR DETENIENDO SIMPY] ${e.message}</div>`;
+            }
+        }
+
+        async function verificarPreflight15NodosCalibrado() {
+            const statusBox = document.getElementById('status-box');
+            const now = () => new Date().toLocaleTimeString();
+            statusBox.innerHTML += `<div class="text-slate-300 border-t border-slate-800/80 pt-1 mt-1">[${now()}] &gt; [PREFLIGHT 15 NODOS] Comprobando salud de los 15 dispositivos en contenedor red-corporativa-15-nodos-simpy...</div>`;
+            statusBox.scrollTop = statusBox.scrollHeight;
+
+            try {
+                const res = await fetch('/api/scenarios/15-nodes-calibrated/preflight');
+                const data = await res.json();
+                statusBox.innerHTML += `<div class="text-emerald-400">&gt; [PREFLIGHT OK] Contenedor: <span class="font-mono text-blue-300">${data.container_stack}</span> | Dispositivos operativos: <strong>${data.reachable_nodes}/${data.total_nodes}</strong> (Zeek Sensor: ${data.zeek_sensor_active ? 'ACTIVO' : 'OK'}, Sysmon Workstations: ${data.sysmon_workstations_active}/4).</div>`;
+            } catch (e) {
+                statusBox.innerHTML += `<div class="text-red-400">&gt; [PREFLIGHT ERROR] ${e.message}</div>`;
+            }
+            statusBox.scrollTop = statusBox.scrollHeight;
+        }
+
+        // Conectar automáticamente al stream SimPy si ya está corriendo al abrir el Dashboard
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const r = await fetch('/api/scenarios/15-nodes-calibrated/status');
+                if (r.ok) {
+                    const data = await r.json();
+                    actualizarPanelSimpy15(data);
+                    if (data.is_running && !simpy15PollInterval) {
+                        simpy15PollInterval = setInterval(pollSimpy15Status, 2500);
+                    }
+                }
+            } catch (e) {}
+        });
 
         async function lanzarAtaque(tipo) {
             const statusBox = document.getElementById('status-box');

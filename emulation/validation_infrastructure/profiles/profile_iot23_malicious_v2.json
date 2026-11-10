@@ -1,0 +1,83 @@
+{
+  "profile_id": "PROF-IOT23-MALICIOUS-V2",
+  "schema_version": "2.0.0",
+  "created_at_utc": "2026-10-30T04:14:05.180131+00:00",
+  "source_dataset": "IoT-23",
+  "source_file": "DATASET\\iot_23\\opt\\Malware-Project\\BigDataset\\IoTScenarios\\CTU-IoT-Malware-Capture-1-1\\bro\\conn.log.labeled",
+  "profile_category": "network",
+  "filtering_criteria": {
+    "label_filter": "malicious"
+  },
+  "data_quality": {
+    "total_records_processed": 10000,
+    "records_retained": 5538,
+    "records_filtered_out": 4462,
+    "sampling_scope": "SAMPLE_10000_RECORDS_OF_APPROX_1200000_TOTAL_LINES (141.44 MB)",
+    "timestamps_valid_count": 5538,
+    "min_timestamp_epoch": 1525879831.015811,
+    "max_timestamp_epoch": 1525883531.043724
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {
+      "tcp": 1.0
+    },
+    "top_ports_distribution": {
+      "23": 0.5083,
+      "8080": 0.2485,
+      "2323": 0.165,
+      "9527": 0.0782
+    },
+    "connection_state_distribution": {
+      "S0": 0.9879,
+      "REJ": 0.0108,
+      "S2": 0.0005,
+      "SF": 0.0004,
+      "RSTR": 0.0002,
+      "RSTRH": 0.0002
+    },
+    "endpoint_event_id_distribution": {},
+    "email_domain_distribution": {},
+    "label_counts": {
+      "malicious": 5538
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 1.496745,
+    "activity_rate_usable_for_generation": true,
+    "time_span_seconds": 3700.028,
+    "think_time_distribution": {
+      "count": 5496,
+      "min": 0.000997,
+      "max": 399.002544,
+      "mean": 0.886993,
+      "std_dev": 8.987326
+    },
+    "think_time_usable_for_generation": true,
+    "duration_seconds_distribution": {
+      "count": 1902,
+      "min": 0.020489,
+      "max": 103.469533,
+      "mean": 3.053012,
+      "std_dev": 3.477612
+    },
+    "total_bytes_distribution": {
+      "count": 5538,
+      "min": 0.0,
+      "max": 139.0,
+      "mean": 0.03178,
+      "std_dev": 1.932614
+    }
+  },
+  "manually_selected_parameters": {
+    "anomaly_burst_batch_size": {
+      "value": 5,
+      "justification": "Tamaño de ráfaga SYN controlada para emular sondeo de botnet en simulación"
+    }
+  },
+  "statistical_limitations": [
+    "Infección activa de botnet IoT (Mirai/IRC); tráfico de escaneo masivo TCP SYN a puertos Telnet (23, 2323) y HTTP alterno (8080).",
+    "MUESTRA ACOTADA: Los 5,538 registros retenidos proceden de una muestra secuencial de 10,000 registros del archivo (4,462 descartados por etiqueta benign). No representa la totalidad de los ~1.2M eventos del archivo.",
+    "Sesgo severo: tasa de conexiones artificialmente alta por actividad de escaneo automatizado.",
+    "Perfil filtrado estrictamente por etiqueta 'malicious' para evitar contaminación cruzada."
+  ]
+}
