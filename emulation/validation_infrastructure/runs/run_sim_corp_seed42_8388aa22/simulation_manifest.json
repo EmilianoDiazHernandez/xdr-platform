@@ -1,0 +1,688 @@
+{
+  "run_id": "run_sim_corp_seed42_8388aa22",
+  "seed": 42,
+  "time_horizon_s": 30.0,
+  "deterministic_ids": true,
+  "total_actions": 22,
+  "actors_count": 11,
+  "protocol_distribution": {
+    "http": 18,
+    "dns": 2,
+    "smtp": 1,
+    "tcp_db": 1
+  },
+  "actor_distribution": {
+    "WS-FINANZAS-01": 2,
+    "WS-RRHH-01": 2,
+    "WS-MKT-01": 2,
+    "WS-VENTAS-01": 2,
+    "EXT-CLIENT-WEB": 3,
+    "EXT-PARTNER-01": 2,
+    "WS-VENTAS-02": 2,
+    "WS-FINANZAS-02": 2,
+    "WS-TI-ADMIN": 2,
+    "WS-OPS-01": 1,
+    "RTR-WAN-ISP": 2
+  },
+  "time_span_virtual_s": 24.474977,
+  "is_calibrated": true,
+  "is_anomaly_injected": false,
+  "anomalies_count": 0,
+  "calibrated_parameters": {
+    "profile_sources": {
+      "network": "PROF-IOT23-BENIGN-V2@2.0.0 (IoT-23)"
+    },
+    "protocol_weights": {
+      "http": 0.2356,
+      "tcp_db": 0.0785,
+      "dns": 0.4801,
+      "smtp": 0.2057
+    },
+    "port_weights": {
+      "53": 0.4226,
+      "123": 0.2301,
+      "443": 0.1947,
+      "80": 0.1195,
+      "1900": 0.0288,
+      "67": 0.0044
+    },
+    "activity_rate_lambda": 0.2,
+    "think_time_mu": 3.0,
+    "think_time_sigma": 1.5,
+    "min_pause_s": 0.5,
+    "max_pause_s": 15.0,
+    "is_calibrated": true,
+    "is_anomaly_injected": false,
+    "anomaly_spec": null,
+    "manual_parameter_justifications": {
+      "activity_rate_lambda": "Tasa fijada manualmente por falta de aplicabilidad directa.",
+      "think_time": "Tiempos de reflexión derivados de think_time_distribution (media empírica: 264.26s) escalados a rango interactivo."
+    },
+    "limitations": [
+      "Captura obtenida en entorno honeypot IoT; representa actividad pasiva de sondeo de red sin navegación humana activa.",
+      "Tráfico predominantemente UDP (NTP puerto 123 y SSDP puerto 1900).",
+      "Perfil filtrado estrictamente por etiqueta 'benign' para evitar contaminación cruzada."
+    ]
+  },
+  "planned_actions": [
+    {
+      "action_id": "ACT-88aa22-0001",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 1.575391,
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0001",
+          "X-Logical-Actor": "FINANZAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.575391,
+      "completed_at_virtual_s": 1.575391,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0002",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 1.770389,
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0002",
+          "X-Logical-Actor": "RRHH-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.770389,
+      "completed_at_virtual_s": 1.770389,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0003",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 1.796682,
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0003",
+          "X-Logical-Actor": "MARKETING-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 1.796682,
+      "completed_at_virtual_s": 1.796682,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0004",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 2.235916,
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0004",
+          "X-Logical-Actor": "VENTAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 2.235916,
+      "completed_at_virtual_s": 2.235916,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0005",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 2.330488,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0005",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 2.330488,
+      "completed_at_virtual_s": 2.330488,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0006",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 3.090409,
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0006",
+          "X-Logical-Actor": "PARTNER-EXT"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 3.090409,
+      "completed_at_virtual_s": 3.090409,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0007",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 7.290866,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0007",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.290866,
+      "completed_at_virtual_s": 7.290866,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0008",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 7.39428,
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0008",
+          "X-Logical-Actor": "FINANZAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.39428,
+      "completed_at_virtual_s": 7.39428,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0009",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 7.579392,
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "params": {
+        "port": 53,
+        "query_name": "intranet.corp.local",
+        "qtype": "A",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0009",
+          "X-Logical-Actor": "TI-ADMIN-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.579392,
+      "completed_at_virtual_s": 7.579392,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0010",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 7.74109,
+      "actor_id": "WS-OPS-01",
+      "logical_actor": "OPERACIONES-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-DNS-LOCAL",
+      "target_ip": "172.16.0.53",
+      "protocol": "dns",
+      "action_type": "DNS_QUERY",
+      "params": {
+        "port": 53,
+        "query_name": "db.corp.local",
+        "qtype": "A",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0010",
+          "X-Logical-Actor": "OPERACIONES-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 7.74109,
+      "completed_at_virtual_s": 7.74109,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0011",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 8.554162,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0011",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 8.554162,
+      "completed_at_virtual_s": 8.554162,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0012",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 9.220811,
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0012",
+          "X-Logical-Actor": "ROUTER-ISP-WAN"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 9.220811,
+      "completed_at_virtual_s": 9.220811,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0013",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 15.61096,
+      "actor_id": "WS-VENTAS-02",
+      "logical_actor": "VENTAS-PC-02",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0013",
+          "X-Logical-Actor": "VENTAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 15.61096,
+      "completed_at_virtual_s": 15.61096,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0014",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 16.374896,
+      "actor_id": "RTR-WAN-ISP",
+      "logical_actor": "ROUTER-ISP-WAN",
+      "source_ip": "185.15.2.3",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0014",
+          "X-Logical-Actor": "ROUTER-ISP-WAN"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 16.374896,
+      "completed_at_virtual_s": 16.374896,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0015",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 18.142429,
+      "actor_id": "WS-RRHH-01",
+      "logical_actor": "RRHH-PC",
+      "source_ip": "10.20.30.104",
+      "target_id": "SRV-MAIL-CORP",
+      "target_ip": "172.16.0.20",
+      "protocol": "smtp",
+      "action_type": "SEND_MAIL",
+      "params": {
+        "port": 25,
+        "recipient": "soporte@corp.local",
+        "sender": "rrhh-pc@corp.local",
+        "subject": "Notificación de actividad rutinaria - RRHH-PC",
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0015",
+          "X-Logical-Actor": "RRHH-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.142429,
+      "completed_at_virtual_s": 18.142429,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0016",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 18.242175,
+      "actor_id": "WS-FINANZAS-01",
+      "logical_actor": "FINANZAS-PC-01",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-DB-ANALYTICS",
+      "target_ip": "10.20.30.51",
+      "protocol": "tcp_db",
+      "action_type": "DB_QUERY",
+      "params": {
+        "port": 5432,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0016",
+          "X-Logical-Actor": "FINANZAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.242175,
+      "completed_at_virtual_s": 18.242175,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0017",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 18.629322,
+      "actor_id": "EXT-PARTNER-01",
+      "logical_actor": "PARTNER-EXT",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0017",
+          "X-Logical-Actor": "PARTNER-EXT"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 18.629322,
+      "completed_at_virtual_s": 18.629322,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0018",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 19.11643,
+      "actor_id": "WS-TI-ADMIN",
+      "logical_actor": "TI-ADMIN-PC",
+      "source_ip": "10.20.30.105",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/health",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0018",
+          "X-Logical-Actor": "TI-ADMIN-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 19.11643,
+      "completed_at_virtual_s": 19.11643,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0019",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 19.356057,
+      "actor_id": "WS-FINANZAS-02",
+      "logical_actor": "FINANZAS-PC-02",
+      "source_ip": "10.20.30.103",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0019",
+          "X-Logical-Actor": "FINANZAS-PC-02"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 19.356057,
+      "completed_at_virtual_s": 19.356057,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0020",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 24.054162,
+      "actor_id": "EXT-CLIENT-WEB",
+      "logical_actor": "EXT-CLIENT-WEB",
+      "source_ip": "185.15.2.2",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0020",
+          "X-Logical-Actor": "EXT-CLIENT-WEB"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.054162,
+      "completed_at_virtual_s": 24.054162,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0021",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 24.270609,
+      "actor_id": "WS-VENTAS-01",
+      "logical_actor": "VENTAS-PC-01",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-INTRANET",
+      "target_ip": "172.16.0.10",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0021",
+          "X-Logical-Actor": "VENTAS-PC-01"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.270609,
+      "completed_at_virtual_s": 24.270609,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    },
+    {
+      "action_id": "ACT-88aa22-0022",
+      "run_id": "run_sim_corp_seed42_8388aa22",
+      "virtual_time_s": 24.474977,
+      "actor_id": "WS-MKT-01",
+      "logical_actor": "MARKETING-PC",
+      "source_ip": "10.20.30.101",
+      "target_id": "SRV-WEB-ERP",
+      "target_ip": "172.16.0.11",
+      "protocol": "http",
+      "action_type": "GET",
+      "params": {
+        "uri": "/",
+        "port": 80,
+        "headers": {
+          "X-Run-ID": "run_sim_corp_seed42_8388aa22",
+          "X-Action-ID": "ACT-88aa22-0022",
+          "X-Logical-Actor": "MARKETING-PC"
+        }
+      },
+      "state": "COMPLETED",
+      "dispatched_at_virtual_s": 24.474977,
+      "completed_at_virtual_s": 24.474977,
+      "error_message": null,
+      "is_anomaly": false,
+      "anomaly_type": null,
+      "provenance_profile": null
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "generated_at": "2026-10-28T17:27:24.568411+00:00",
+    "source_file": "conn_ctu_1.log",
+    "source_relative_path": "DATASET\\CTU-13-Dataset\\conn_ctu_1.log",
+    "source_size_bytes": 522362660,
+    "source_size_mb": 498.16,
+    "detected_format": "zeek_tsv_standard",
+    "analysis_mode": "sample_bounded",
+    "max_records_limit": 10000,
+    "execution_time_seconds": 0.275,
+    "peak_memory_kb": 665.52
+  },
+  "audit_counters": {
+    "records_read": 10000,
+    "records_valid": 10000,
+    "records_invalid": 0,
+    "fields_missing_or_unset": 0
+  },
+  "temporal_range": {
+    "ts_start_epoch": 1312962413.047277,
+    "ts_end_epoch": 1312962523.361446,
+    "iso_start": "2011-08-10T07:46:53.047277+00:00",
+    "iso_end": "2011-08-10T07:48:43.361446+00:00",
+    "span_seconds": 110.314
+  },
+  "metrics": {
+    "protocols": {
+      "udp": 8100,
+      "tcp": 1785,
+      "icmp": 115
+    },
+    "services": {
+      "dns": 3233,
+      "http": 563,
+      "ssl": 101,
+      "snmp": 10,
+      "pop3": 3,
+      "smtp": 1
+    },
+    "connection_states": {
+      "SF": 8736,
+      "S0": 492,
+      "REJ": 227,
+      "RSTO": 168,
+      "OTH": 117,
+      "SH": 73,
+      "SHR": 63,
+      "RSTOS0": 62,
+      "RSTR": 37,
+      "RSTRH": 20
+    },
+    "event_ids": {},
+    "top_orig_hosts": {
+      "147.32.84.138": 1861,
+      "147.32.84.229": 957,
+      "147.32.84.59": 814,
+      "147.32.86.99": 237,
+      "147.32.85.124": 175,
+      "147.32.85.34": 166,
+      "147.32.86.20": 143,
+      "147.32.86.89": 126,
+      "147.32.85.30": 125,
+      "147.32.85.25": 118
+    },
+    "top_resp_hosts": {
+      "147.32.84.229": 3776,
+      "147.32.80.9": 3190,
+      "147.32.84.59": 236,
+      "147.32.80.13": 65,
+      "77.75.73.33": 55,
+      "92.43.56.151": 53,
+      "147.32.1.20": 38,
+      "147.32.84.36": 38,
+      "88.86.100.176": 35,
+      "188.138.84.239": 33
+    },
+    "top_resp_ports": {
+      "13363": 3632,
+      "53": 3226,
+      "80": 1059,
+      "6881": 349,
+      "443": 260,
+      "123": 66,
+      "3": 60,
+      "1": 34,
+      "12114": 32,
+      "3126": 20
+    },
+    "top_images": {},
+    "numeric_features": {
+      "duration": {
+        "count": 9599,
+        "min": 6e-06,
+        "max": 83.782037,
+        "mean": 1.621296,
+        "std_dev": 6.716681
+      },
+      "orig_bytes": {
+        "count": 9599,
+        "min": 0.0,
+        "max": 1156310393.0,
+        "mean": 182939.396604,
+        "std_dev": 13286689.086425
+      },
+      "resp_bytes": {
+        "count": 9599,
+        "min": 0.0,
+        "max": 3112883.0,
+        "mean": 2360.070007,
+        "std_dev": 48613.279017
+      },
+      "orig_pkts": {
+        "count": 10000,
+        "min": 0.0,
+        "max": 1581.0,
+        "mean": 2.3761,
+        "std_dev": 17.266165
+      },
+      "resp_pkts": {
+        "count": 10000,
+        "min": 0.0,
+        "max": 2172.0,
+        "mean": 2.9447,
+        "std_dev": 33.222758
+      }
+    }
+  },
+  "limitations_and_notes": [
+    "Dataset procesado en modo solo lectura mediante streaming estricto.",
+    "Los datos de referencia no fueron modificados ni duplicados.",
+    "Este perfil es un artefacto estad\u00edstico desacoplado del producto XDR."
+  ]
+}

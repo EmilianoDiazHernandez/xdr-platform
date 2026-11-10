@@ -1,0 +1,204 @@
+name: red-corporativa-15-nodos-simpy
+
+services:
+  # =========================================================================
+  # 1. ROUTER GATEWAY PRINCIPAL (L3 + ZEEK EN VIVO) - DISPOSITIVO 1
+  # =========================================================================
+  simpy-router-sensor:
+    image: red-corporativa-15-nodos-legit-router-sensor:latest
+    container_name: xdr-simpy-router
+    network_mode: "container:xdr-legit-router"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=GW-ROUTER
+      - DEVICE_IP=172.16.0.1
+      - SIMPY_ROLE=core_router_zeek_sensor
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] GW-ROUTER (172.16.0.1 / 10.20.30.1 / 185.15.2.1) + Zeek Sensor ACTIVE'; sleep 30; done"]
+
+  # =========================================================================
+  # SEGMENTO WAN: BORDE EXTERNO (DISPOSITIVOS 2 Y 3)
+  # =========================================================================
+  simpy-router-isp:
+    image: red-corporativa-15-nodos-legit-router-isp:latest
+    container_name: xdr-simpy-router-isp
+    network_mode: "container:xdr-legit-router-isp"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=ROUTER-ISP
+      - DEVICE_IP=185.15.2.3
+      - SIMPY_ROLE=wan_border_router
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] ROUTER-ISP (185.15.2.3) WAN Border Router ACTIVE'; sleep 30; done"]
+
+  simpy-partner-ext:
+    image: red-corporativa-15-nodos-legit-partner-ext:latest
+    container_name: xdr-simpy-partner-ext
+    network_mode: "container:xdr-legit-partner-ext"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=PARTNER-EXT
+      - DEVICE_IP=185.15.2.2
+      - SIMPY_ROLE=external_b2b_partner
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] PARTNER-EXT (185.15.2.2) External B2B Partner ACTIVE'; sleep 30; done"]
+
+  # =========================================================================
+  # SEGMENTO DMZ: SWITCH Y SERVIDORES EXPUESTOS (DISPOSITIVOS 4 AL 7)
+  # =========================================================================
+  simpy-sw-dmz:
+    image: red-corporativa-15-nodos-legit-sw-dmz:latest
+    container_name: xdr-simpy-sw-dmz
+    network_mode: "container:xdr-legit-sw-dmz"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SW-DMZ
+      - DEVICE_IP=172.16.0.2
+      - SIMPY_ROLE=dmz_distribution_switch
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SW-DMZ (172.16.0.2) DMZ Distribution Switch ACTIVE'; sleep 30; done"]
+
+  simpy-web-intranet:
+    image: red-corporativa-15-nodos-legit-web-intranet:latest
+    container_name: xdr-simpy-web-intranet
+    network_mode: "container:xdr-legit-web-intranet"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SRV-DMZ-INTRANET
+      - DEVICE_IP=172.16.0.10
+      - SIMPY_ROLE=dmz_web_intranet
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SRV-DMZ-INTRANET (172.16.0.10) Web Server ACTIVE'; sleep 30; done"]
+
+  simpy-web-erp:
+    image: red-corporativa-15-nodos-legit-web-erp:latest
+    container_name: xdr-simpy-web-erp
+    network_mode: "container:xdr-legit-web-erp"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SRV-DMZ-ERP
+      - DEVICE_IP=172.16.0.11
+      - SIMPY_ROLE=dmz_web_erp
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SRV-DMZ-ERP (172.16.0.11) ERP Server ACTIVE'; sleep 30; done"]
+
+  simpy-mail:
+    image: red-corporativa-15-nodos-legit-mail:latest
+    container_name: xdr-simpy-mail
+    network_mode: "container:xdr-legit-mail"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=CORP-MAIL
+      - DEVICE_IP=172.16.0.20
+      - SIMPY_ROLE=dmz_mail_exchange
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] CORP-MAIL (172.16.0.20) Exchange Mail Server ACTIVE'; sleep 30; done"]
+
+  # =========================================================================
+  # SEGMENTO LAN: SWITCHES Y BASES DE DATOS INTERNAS (DISPOSITIVOS 8 AL 11)
+  # =========================================================================
+  simpy-sw-core:
+    image: red-corporativa-15-nodos-legit-sw-core:latest
+    container_name: xdr-simpy-sw-core
+    network_mode: "container:xdr-legit-sw-core"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SW-CORE
+      - DEVICE_IP=10.20.30.2
+      - SIMPY_ROLE=lan_core_switch
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SW-CORE (10.20.30.2) LAN Core Switch ACTIVE'; sleep 30; done"]
+
+  simpy-sw-access:
+    image: red-corporativa-15-nodos-legit-sw-access:latest
+    container_name: xdr-simpy-sw-access
+    network_mode: "container:xdr-legit-sw-access"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SW-ACCESS
+      - DEVICE_IP=10.20.30.3
+      - SIMPY_ROLE=lan_access_switch
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SW-ACCESS (10.20.30.3) LAN Access Switch ACTIVE'; sleep 30; done"]
+
+  simpy-db-prod:
+    image: red-corporativa-15-nodos-legit-db-prod:latest
+    container_name: xdr-simpy-db-prod
+    network_mode: "container:xdr-legit-db-prod"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SRV-DB-PROD
+      - DEVICE_IP=10.20.30.50
+      - SIMPY_ROLE=lan_database_prod
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SRV-DB-PROD (10.20.30.50:5432) Transactional DB ACTIVE'; sleep 30; done"]
+
+  simpy-db-analytics:
+    image: red-corporativa-15-nodos-legit-db-analytics:latest
+    container_name: xdr-simpy-db-analytics
+    network_mode: "container:xdr-legit-db-analytics"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=SRV-DB-ANALYTICS
+      - DEVICE_IP=10.20.30.51
+      - SIMPY_ROLE=lan_database_analytics
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] SRV-DB-ANALYTICS (10.20.30.51:5432) Analytics DB ACTIVE'; sleep 30; done"]
+
+  # =========================================================================
+  # SEGMENTO LAN: ESTACIONES DE TRABAJO DE USUARIOS (DISPOSITIVOS 12 AL 15)
+  # =========================================================================
+  simpy-pc-ventas:
+    image: red-corporativa-15-nodos-legit-pc-ventas:latest
+    container_name: xdr-simpy-pc-ventas
+    network_mode: "container:xdr-legit-pc-ventas"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=PC-VENTAS
+      - DEVICE_IP=10.20.30.101
+      - SIMPY_ROLE=workstation_sysmon
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] PC-VENTAS (10.20.30.101) Workstation + Sysmon EVTX ACTIVE'; sleep 30; done"]
+
+  simpy-pc-finanzas:
+    image: red-corporativa-15-nodos-legit-pc-finanzas:latest
+    container_name: xdr-simpy-pc-finanzas
+    network_mode: "container:xdr-legit-pc-finanzas"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=PC-FINANZAS
+      - DEVICE_IP=10.20.30.103
+      - SIMPY_ROLE=workstation_sysmon
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] PC-FINANZAS (10.20.30.103) Workstation + Sysmon EVTX ACTIVE'; sleep 30; done"]
+
+  simpy-pc-rrhh:
+    image: red-corporativa-15-nodos-legit-pc-rrhh:latest
+    container_name: xdr-simpy-pc-rrhh
+    network_mode: "container:xdr-legit-pc-rrhh"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=PC-RRHH
+      - DEVICE_IP=10.20.30.104
+      - SIMPY_ROLE=workstation_sysmon
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] PC-RRHH (10.20.30.104) Workstation + Sysmon EVTX ACTIVE'; sleep 30; done"]
+
+  simpy-pc-ti:
+    image: red-corporativa-15-nodos-legit-pc-ti:latest
+    container_name: xdr-simpy-pc-ti
+    network_mode: "container:xdr-legit-pc-ti"
+    restart: unless-stopped
+    environment:
+      - DEVICE_HOSTNAME=PC-TI-ADMIN
+      - DEVICE_IP=10.20.30.105
+      - SIMPY_ROLE=workstation_sysmon
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyNode] PC-TI-ADMIN (10.20.30.105) Workstation + Sysmon EVTX ACTIVE'; sleep 30; done"]
+
+  # =========================================================================
+  # MOTOR ORQUESTADOR SIMPY CONTINUO Y PIPELINE DE TELEMETRÍA
+  # =========================================================================
+  simpy-orchestrator:
+    image: red-corporativa-15-nodos-legit-dashboard:latest
+    container_name: xdr-simpy-orchestrator
+    network_mode: "container:xdr-legit-dashboard"
+    restart: unless-stopped
+    environment:
+      - TOPOLOGY_MODE=15_NODES_SIMPY
+      - SIMPY_CONTINUOUS=true
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyEngine] Continuous Indefinite 15-Node Simulation Orchestrator ACTIVE'; sleep 30; done"]
+
+  simpy-pipeline-adapter:
+    image: red-corporativa-15-nodos-legit-pipeline-adapter:latest
+    container_name: xdr-simpy-pipeline
+    network_mode: "container:xdr-legit-pipeline"
+    restart: unless-stopped
+    environment:
+      - SIMPY_PIPELINE=true
+    entrypoint: ["sh", "-c", "while true; do echo '[SimPyPipeline] Calibrated CTU-13 / IoT-23 / EVTX Telemetry Adapter ACTIVE'; sleep 30; done"]

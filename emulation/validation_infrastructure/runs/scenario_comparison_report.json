@@ -1,0 +1,63 @@
+{
+  "comparison_metadata": {
+    "scenario_a_run_id": "run_sim_corp_seed42_8388aa22",
+    "scenario_b_run_id": "run_sim_corp_seed42_anom_a2be7e5c",
+    "seed_identical": true,
+    "seed_value": 42,
+    "time_horizon_s": 30.0,
+    "entities_count": 11
+  },
+  "actions_summary": {
+    "scenario_a_total_actions": 22,
+    "scenario_b_total_actions": 28,
+    "delta_actions": 6,
+    "anomalies_in_scenario_a": 0,
+    "anomalies_in_scenario_b": 6
+  },
+  "protocol_divergence": {
+    "tcp_db": {
+      "count_scenario_a": 1,
+      "count_scenario_b": 7,
+      "delta": 6,
+      "share_scenario_a": 0.0455,
+      "share_scenario_b": 0.25
+    },
+    "http": {
+      "count_scenario_a": 18,
+      "count_scenario_b": 18,
+      "delta": 0,
+      "share_scenario_a": 0.8182,
+      "share_scenario_b": 0.6429
+    },
+    "dns": {
+      "count_scenario_a": 2,
+      "count_scenario_b": 2,
+      "delta": 0,
+      "share_scenario_a": 0.0909,
+      "share_scenario_b": 0.0714
+    },
+    "smtp": {
+      "count_scenario_a": 1,
+      "count_scenario_b": 1,
+      "delta": 0,
+      "share_scenario_a": 0.0455,
+      "share_scenario_b": 0.0357
+    }
+  },
+  "reproducibility": {
+    "scenario_a_hash": "0b2a2636800e6acb00ae5159c6b9b5760e29058f13f04229f0bdfd714b24dca0",
+    "scenario_b_hash": "26a5b2c55a190d6486d81531f06095d52006bfb2716b1e19cdd0996a437b6bff",
+    "hashes_differ_as_expected": true
+  },
+  "provenance_traceability": {
+    "scenario_a_profiles": {
+      "network": "PROF-IOT23-BENIGN-V2@2.0.0 (IoT-23)"
+    },
+    "scenario_b_profiles": {
+      "network": "PROF-IOT23-BENIGN-V2@2.0.0 (IoT-23)",
+      "anomaly": "PROF-IOT23-MALICIOUS-V2@2.0.0 (IoT-23)"
+    }
+  },
+  "statistical_divergence_summary": "El Escenario B presenta exactamente +6 acciones adicionales sobre la línea base. Las 6 anomalías inyectadas corresponden a sondeos TCP SYN (protocolo 'tcp_db' en puerto 5432) provenientes de WS-VENTAS-02, aumentando la participación de tcp_db de 4.5% en Escenario A a 25.0% en Escenario B.",
+  "methodological_limitation": "La divergencia estadística cuantitativa demuestra la sensibilidad y fidelidad del integrador offline, pero NO constituye certificación de detección por la plataforma XDR de producción, la cual no fue ejecutada ni conectada durante esta etapa."
+}

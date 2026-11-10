@@ -122,6 +122,9 @@ class ZeekLiveTransformer:
         # Loopback
         if ip_clean.startswith("127.") or ip_clean == "::1":
             return True
+        # Gateways de bridge Docker (.254) e IPs de gestión del Dashboard C2 (.100 en subredes de lab)
+        if ip_clean in ("172.16.0.254", "10.20.30.254", "185.15.2.254", "172.16.0.100", "10.20.30.100", "185.15.2.100"):
+            return True
         return False
 
     @staticmethod

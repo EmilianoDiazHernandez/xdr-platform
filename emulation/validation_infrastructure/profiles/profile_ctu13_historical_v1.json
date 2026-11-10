@@ -1,0 +1,90 @@
+{
+  "profile_id": "PROF-CTU13-HISTORICAL-V1",
+  "schema_version": "1.0.0",
+  "created_at_utc": "2026-10-30T03:59:17.714954+00:00",
+  "source_dataset": "CTU-13",
+  "source_file": "DATASET\\CTU-13-Dataset\\conn_ctu_1.log",
+  "profile_category": "network",
+  "filtering_criteria": {
+    "label_filter": null
+  },
+  "data_quality": {
+    "total_records_processed": 10000,
+    "records_retained": 10000,
+    "records_filtered_out": 0,
+    "timestamps_valid_count": 10000,
+    "min_timestamp_epoch": 1312962413.047277,
+    "max_timestamp_epoch": 1312962523.361446
+  },
+  "directly_observed_parameters": {
+    "protocol_distribution": {
+      "udp": 0.81,
+      "tcp": 0.1785,
+      "icmp": 0.0115
+    },
+    "top_ports_distribution": {
+      "13363": 0.3632,
+      "53": 0.3226,
+      "80": 0.1059,
+      "6881": 0.0349,
+      "443": 0.026,
+      "123": 0.0066,
+      "3": 0.006,
+      "1": 0.0034,
+      "12114": 0.0032,
+      "3126": 0.002
+    },
+    "connection_state_distribution": {
+      "SF": 0.8736,
+      "S0": 0.0492,
+      "REJ": 0.0227,
+      "RSTO": 0.0168,
+      "OTH": 0.0117,
+      "SH": 0.0073,
+      "SHR": 0.0063,
+      "RSTOS0": 0.0062,
+      "RSTR": 0.0037,
+      "RSTRH": 0.002
+    },
+    "endpoint_event_id_distribution": {},
+    "email_domain_distribution": {},
+    "label_counts": {
+      "unlabeled": 10000
+    }
+  },
+  "statistically_derived_parameters": {
+    "activity_rate_lambda_events_per_sec": 90.650187,
+    "time_span_seconds": 110.314,
+    "think_time_distribution": {
+      "count": 7353,
+      "min": 3e-06,
+      "max": 103.133172,
+      "mean": 7.833887,
+      "std_dev": 17.923749
+    },
+    "duration_seconds_distribution": {
+      "count": 9599,
+      "min": 6e-06,
+      "max": 83.782037,
+      "mean": 1.621296,
+      "std_dev": 6.716681
+    },
+    "total_bytes_distribution": {
+      "count": 10000,
+      "min": 0.0,
+      "max": 1156310393.0,
+      "mean": 177868.958,
+      "std_dev": 13017671.746025
+    }
+  },
+  "manually_selected_parameters": {
+    "corporate_workstation_think_time_mu": {
+      "value": 1.0,
+      "justification": "Tiempo de reflexión medio de usuario de oficina"
+    }
+  },
+  "statistical_limitations": [
+    "Captura de red de 2011; no incluye protocolos modernos como QUIC o TLS 1.3.",
+    "Los registros crudos Zeek TSV no contienen columna inline de etiquetas; la clasificación maliciosa depende de la IP de ground truth."
+  ]
+}

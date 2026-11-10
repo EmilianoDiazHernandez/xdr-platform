@@ -1,0 +1,111 @@
+{
+  "metadata": {
+    "generated_at": "2026-10-28T17:28:03.670907+00:00",
+    "source_file": "conn.log.labeled",
+    "source_relative_path": "DATASET\\iot_23\\opt\\Malware-Project\\BigDataset\\IoTScenarios\\CTU-Honeypot-Capture-4-1\\bro\\conn.log.labeled",
+    "source_size_bytes": 61653,
+    "source_size_mb": 0.06,
+    "detected_format": "zeek_tsv_labeled",
+    "analysis_mode": "sample_bounded",
+    "max_records_limit": 5000,
+    "execution_time_seconds": 0.017,
+    "peak_memory_kb": 150.59
+  },
+  "audit_counters": {
+    "records_read": 452,
+    "records_valid": 452,
+    "records_invalid": 0,
+    "fields_missing_or_unset": 0
+  },
+  "temporal_range": {
+    "ts_start_epoch": 1540469197.400159,
+    "ts_end_epoch": 1540547904.130404,
+    "iso_start": "2018-10-25T12:06:37.400159+00:00",
+    "iso_end": "2018-10-26T09:58:24.130404+00:00",
+    "span_seconds": 78706.73
+  },
+  "metrics": {
+    "protocols": {
+      "udp": 310,
+      "tcp": 142
+    },
+    "services": {
+      "dns": 191,
+      "http": 54,
+      "dhcp": 2
+    },
+    "connection_states": {
+      "SF": 436,
+      "S0": 14,
+      "RSTR": 1,
+      "OTH": 1
+    },
+    "event_ids": {},
+    "top_orig_hosts": {
+      "192.168.1.132": 452
+    },
+    "top_resp_hosts": {
+      "192.168.1.1": 193,
+      "2.16.60.82": 47,
+      "2.16.60.139": 39,
+      "216.239.35.12": 27,
+      "216.239.35.4": 26,
+      "216.239.35.8": 26,
+      "216.239.35.0": 25,
+      "52.215.95.120": 22,
+      "52.209.221.67": 21,
+      "239.255.255.250": 13
+    },
+    "top_resp_ports": {
+      "53": 191,
+      "123": 104,
+      "443": 88,
+      "80": 54,
+      "1900": 13,
+      "67": 2
+    },
+    "top_images": {},
+    "numeric_features": {
+      "duration": {
+        "count": 451,
+        "min": 0.000479,
+        "max": 78840.329305,
+        "mean": 348.162228,
+        "std_dev": 4964.9644
+      },
+      "orig_bytes": {
+        "count": 451,
+        "min": 0.0,
+        "max": 2550936.0,
+        "mean": 6638.383592,
+        "std_dev": 120060.964198
+      },
+      "resp_bytes": {
+        "count": 451,
+        "min": 0.0,
+        "max": 22995.0,
+        "mean": 296.423503,
+        "std_dev": 1151.026202
+      },
+      "orig_pkts": {
+        "count": 452,
+        "min": 1.0,
+        "max": 8124.0,
+        "mean": 29.610619,
+        "std_dev": 411.574409
+      },
+      "resp_pkts": {
+        "count": 452,
+        "min": 0.0,
+        "max": 2667.0,
+        "mean": 7.80531,
+        "std_dev": 125.230044
+      }
+    }
+  },
+  "limitations_and_notes": [
+    "Dataset procesado en modo solo lectura mediante streaming estricto.",
+    "Los datos de referencia no fueron modificados ni duplicados.",
+    "Este perfil es un artefacto estad\u00edstico desacoplado del producto XDR."
+  ]
+}
