@@ -1,7 +1,7 @@
 # XDR Platform — Frontend (TT 2026-B139)
 
-Interfaz web de la plataforma XDR. Adapta las vistas a los tres roles del reporte TT1:
-Analista de Seguridad, Administrador de Sistemas y Directivo / Auditor.
+Interfaz web de la plataforma XDR. Adapta las vistas a los dos roles del reporte TT1:
+Analista de Seguridad y Administrador de Sistemas.
 
 Stack: React 19 + TypeScript 5.8 + Vite 7 + Tailwind 3 + shadcn/ui + lucide-react + recharts.
 
@@ -44,7 +44,7 @@ npm run preview    # sirve el build localmente
 | `VITE_API_BASE_URL` | `http://localhost:8000/api/v1` | api-ml |
 | `VITE_REPORT_BASE_URL` | `http://localhost:8001/api/v1` | api-reports |
 | `VITE_TOPOLOGY_BASE_URL` | `http://localhost:8002/api/v1` | api-topology |
-| `VITE_AUTH_MODE` | `mock` | `mock`: autenticación, usuarios, logs, anomalías y resumen ejecutivo simulados en el navegador (**solo desarrollo**). `api`: usa los endpoints reales del backend |
+| `VITE_AUTH_MODE` | `mock` | `mock`: autenticación, usuarios, logs y anomalías simulados en el navegador (**solo desarrollo**). `api`: usa los endpoints reales del backend |
 
 ## Usuarios demo (modo `mock`)
 
@@ -54,7 +54,6 @@ Contraseña de todos: `Demo1234!`
 |---|---|---|
 | `analista_01@xdr.local` | Analista de Seguridad | Activo |
 | `admin_sistema@xdr.local` | Administrador de Sistemas | Activo |
-| `auditor_externo@xdr.local` | Directivo / Auditor | Activo |
 | `inactivo@xdr.local` | Analista de Seguridad | **Inactivo** (prueba de RN10) |
 
 También se acepta solo el nombre de usuario (p. ej. `analista_01`). Los datos mock viven en memoria:
@@ -69,7 +68,6 @@ el control real es el HTTP 403 del backend (RN06, RN07, RN12).
 |---|---|---|
 | `security_analyst` — Analista de Seguridad | Inicio | Inicio, Topología, Alertas, Anomalías, Reportes PDF |
 | `sys_admin` — Administrador de Sistemas | Estado de servicios | Usuarios, Estado de servicios, Logs del sistema |
-| `auditor` — Directivo / Auditor | Resumen ejecutivo | Resumen ejecutivo, Reportes |
 
 La sesión se guarda en `sessionStorage` (`xdr.session`) y expira a las 8 horas como máximo (RN11).
 
@@ -77,11 +75,11 @@ La sesión se guarda en `sessionStorage` (`xdr.session`) y expira a las 8 horas 
 
 ```
 src/
-  api/        cliente HTTP único (client.ts) y adaptadores por dominio (config, admin, executive)
+  api/        cliente HTTP único (client.ts) y adaptadores por dominio (config, admin)
   auth/       AuthContext, authService (mock/api), permissions.ts, roles.ts
-  components/ componentes compartidos (Sidebar, Header, StatusPanel, ...) y ui/ de shadcn
+  components/ componentes compartidos (Sidebar, StatusPanel, ...) y ui/ de shadcn
   lib/        helpers de formato, CSV y descargas
   mocks/      datos de demostración (SOLO DESARROLLO)
-  pages/      vistas del analista; admin/ y executive/ para los otros roles
-  types/      tipos de dominio (auth, admin, executive, anomaly)
+  pages/      vistas del analista; admin/ para el administrador
+  types/      tipos de dominio (auth, admin, anomaly)
 ```

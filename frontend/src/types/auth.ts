@@ -1,5 +1,5 @@
 // Roles canónicos (fuente de verdad: database/auth-db/init-scripts/01_auth_schema.sql)
-export type Role = "security_analyst" | "sys_admin" | "auditor";
+export type Role = "security_analyst" | "sys_admin";
 
 export interface SessionUser {
   id:     string;
@@ -24,6 +24,4 @@ export type PageId =
   | "reportes"
   | "admin-usuarios"
   | "admin-servicios"
-  | "admin-logs"
-  | "ejecutivo"
-  | "reportes-generados";
+  | "admin-logs";

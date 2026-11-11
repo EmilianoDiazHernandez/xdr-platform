@@ -10,8 +10,6 @@ import {
   Users,
   Server,
   ScrollText,
-  BarChart3,
-  FolderOpen,
   type LucideIcon,
 } from "lucide-react";
 import type { PageId, Role } from "../types";
@@ -26,14 +24,11 @@ export const ACCESS: Record<PageId, readonly Role[]> = {
   "admin-usuarios":     ["sys_admin"],
   "admin-servicios":    ["sys_admin"],
   "admin-logs":         ["sys_admin"],
-  "ejecutivo":          ["auditor"],
-  "reportes-generados": ["auditor"],
 };
 
 const DEFAULT_PAGE: Record<Role, PageId> = {
   security_analyst: "inicio",
   sys_admin:        "admin-servicios",
-  auditor:          "ejecutivo",
 };
 
 export function canAccess(role: Role, page: PageId): boolean {
@@ -86,15 +81,6 @@ export const MENU_BY_ROLE: Record<Role, MenuSection[]> = {
         { id: "admin-usuarios",  label: "Usuarios",            Icon: Users },
         { id: "admin-servicios", label: "Estado de servicios", Icon: Server },
         { id: "admin-logs",      label: "Logs del sistema",    Icon: ScrollText },
-      ],
-    },
-  ],
-  auditor: [
-    {
-      section: "Ejecutivo",
-      items: [
-        { id: "ejecutivo",          label: "Resumen ejecutivo", Icon: BarChart3 },
-        { id: "reportes-generados", label: "Reportes",          Icon: FolderOpen },
       ],
     },
   ],
