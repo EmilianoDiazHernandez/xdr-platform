@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Layers } from "lucide-react";
+import { Layers, Menu } from "lucide-react";
 import { Sidebar } from "./components/Sidebar";
-import { Header }  from "./components/Header";
 import { Home }    from "./pages/Home";
 import { Topology } from "./pages/Topology";
 import { Alerts } from "./pages/Alerts";
@@ -102,10 +101,15 @@ function Dashboard({ role }: { role: Role }) {
       />
 
       <div className="flex flex-col flex-1 min-w-0 h-screen overflow-hidden">
-        <Header
-          titulo={TITULOS[paginaActiva]}
-          onToggleSidebar={() => setSidebarMobileAbierto(!sidebarMobileAbierto)}
-        />
+        {/* Botón para abrir el Sidebar en pantallas móviles */}
+        <button
+          onClick={() => setSidebarMobileAbierto(!sidebarMobileAbierto)}
+          className="lg:hidden fixed top-3 left-3 z-30 flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-white bg-slate-900/95 hover:bg-slate-800 border border-slate-800 transition-colors"
+          aria-label="Abrir menú de navegación"
+          title="Desplegar menú lateral"
+        >
+          <Menu size={16} />
+        </button>
         <main className="flex-1 overflow-y-auto min-w-0 bg-[#090d16] custom-scrollbar">
           {renderPagina()}
         </main>

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
+  LogOut,
   X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
@@ -26,8 +28,15 @@ export function Sidebar({
   colapsadoDesktop = false,
   onToggleColapsoDesktop,
 }: SidebarProps) {
-  const { session } = useAuth();
+  const { session, logout } = useAuth();
+  const [cerrando, setCerrando] = useState(false);
   const menu = session ? MENU_BY_ROLE[session.user.role] : [];
+
+  const handleLogout = async () => {
+    if (cerrando) return;
+    setCerrando(true);
+    await logout();
+  };
 
   const handleItemClick = (id: PageId) => {
     onNavegar(id);
@@ -68,7 +77,7 @@ export function Sidebar({
                   XDR Platform
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium tracking-wide mt-1 truncate">
-                  {session ? ROLE_LABEL[session.user.role] : "SOC Console"}
+                  SOC Console
                 </span>
               </div>
             )}
@@ -125,8 +134,38 @@ export function Sidebar({
           ))}
         </nav>
 
-        {/* Pie del Sidebar y Toggle de Colapso */}
+        {/* Pie del Sidebar: usuario de la sesión, cerrar sesión y toggle de colapso */}
         <div className="p-3 border-t border-slate-800/80 flex flex-col gap-2 flex-shrink-0 bg-slate-900/60">
+          {session && (
+            <div
+              className={`flex items-center ${
+                colapsadoDesktop ? "flex-col gap-2" : "gap-2.5"
+              } px-1 pb-2 border-b border-slate-800/80`}
+            >
+              <div
+                className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 flex-shrink-0"
+                title={colapsadoDesktop ? `${session.user.nombre} · ${ROLE_LABEL[session.user.role]}` : undefined}
+              >
+                {session.user.nombre.charAt(0).toUpperCase()}
+              </div>
+              {!colapsadoDesktop && (
+                <div className="flex flex-col min-w-0 flex-1 leading-tight">
+                  <span className="text-xs font-semibold text-slate-100 truncate">{session.user.nombre}</span>
+                  <span className="text-[10px] font-medium text-slate-400 truncate">{ROLE_LABEL[session.user.role]}</span>
+                </div>
+              )}
+              <button
+                onClick={handleLogout}
+                disabled={cerrando}
+                className="flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-red-400 hover:bg-slate-800 border border-slate-800 transition-colors disabled:opacity-50 flex-shrink-0"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+              >
+                <LogOut size={14} />
+              </button>
+            </div>
+          )}
+
           {onToggleColapsoDesktop && (
             <button
               onClick={onToggleColapsoDesktop}
