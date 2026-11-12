@@ -72,6 +72,20 @@ class ModelLoader:
         except Exception as e:
             logger.error(f"Falla Capa EMAIL: {e}")
 
+        # --- Capa RED NO SUPERVISADO ---
+        try:
+            ruta_nosup = os.path.join(models_dir, 'CAPA_RED_NOSUPERVISADO')
+            cls._models['red_nosupervisado'] = {
+                'config': joblib.load(os.path.join(ruta_nosup, 'xdr_nosupervisado_config.pkl')),
+                'model': joblib.load(os.path.join(ruta_nosup, 'xdr_nosupervisado_model.pkl')),
+                'scaler': joblib.load(os.path.join(ruta_nosup, 'xdr_nosupervisado_scaler.pkl')),
+                'encoder': joblib.load(os.path.join(ruta_nosup, 'xdr_nosupervisado_encoder.pkl')),
+                'features': joblib.load(os.path.join(ruta_nosup, 'xdr_nosupervisado_features.pkl'))
+            }
+            logger.info("[OK] Capa RED NO SUPERVISADO cargada.")
+        except Exception as e:
+            logger.error(f"Falla Capa RED NO SUPERVISADO: {e}")
+
     @classmethod
     def get(cls, layer_name):
         return cls._models.get(layer_name, {})

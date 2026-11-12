@@ -94,13 +94,71 @@ class AttackFlowStep(BaseModel):
     step_order: int
     timestamp: str
     vector: str
-    anomaly_score: float
     description: str
+    severidad: str | None = None
+    prob_fusion: float | None = None
+    anomaly_score: float | None = None
+    decision_score: float | None = None
     mitre_technique_id: str | None = None
     mitre_tactic: str | None = None
     dest_ip: str | None = None
+    dest_port: int | None = None
+    protocol: str | None = None
     file_hash: str | None = None
     mitre_software_id: str | None = None
+
+def interpretar_metricas_step(step: AttackFlowStep) -> dict:
+    """
+    Distingue rigurosamente los 4 escenarios de AttackFlowStep sin ambigüedad semántica:
+    1. Histórico (legacy): anomaly_score presente, prob_fusion y decision_score ausentes.
+    2. Nuevo supervisado: prob_fusion presente, campos SVM ausentes.
+    3. Nuevo no supervisado: decision_score y anomaly_score presentes.
+    4. Nuevo combinado: los tres campos presentes.
+    """
+    has_prob = step.prob_fusion is not None
+    has_anomaly = step.anomaly_score is not None
+    has_decision = step.decision_score is not None
+
+    if has_prob and has_anomaly and has_decision:
+        return {
+            "tipo_registro": "nuevo_combinado",
+            "prob_supervisada": step.prob_fusion,
+            "anomaly_score_svm": step.anomaly_score,
+            "decision_score_svm": step.decision_score,
+            "origen": f"{step.vector} (Supervisado + No Supervisado)"
+        }
+    elif has_decision and has_anomaly and not has_prob:
+        return {
+            "tipo_registro": "nuevo_no_supervisado",
+            "prob_supervisada": None,
+            "anomaly_score_svm": step.anomaly_score,
+            "decision_score_svm": step.decision_score,
+            "origen": "Red (One-Class SVM)"
+        }
+    elif has_prob and not has_anomaly and not has_decision:
+        return {
+            "tipo_registro": "nuevo_supervisado",
+            "prob_supervisada": step.prob_fusion,
+            "anomaly_score_svm": None,
+            "decision_score_svm": None,
+            "origen": f"{step.vector} (Supervisado)"
+        }
+    elif has_anomaly and not has_prob and not has_decision:
+        return {
+            "tipo_registro": "historico_legacy",
+            "prob_supervisada": step.anomaly_score,
+            "anomaly_score_svm": None,
+            "decision_score_svm": None,
+            "origen": f"{step.vector} (Histórico Legacy)"
+        }
+    else:
+        return {
+            "tipo_registro": "desconocido",
+            "prob_supervisada": step.prob_fusion,
+            "anomaly_score_svm": step.anomaly_score if has_decision else None,
+            "decision_score_svm": step.decision_score,
+            "origen": step.vector
+        }
 
 class KillChainStepResponse(BaseModel):
     id_alerta: Union[UUID, str, int]

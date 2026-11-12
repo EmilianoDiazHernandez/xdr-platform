@@ -10,11 +10,14 @@ class DecisionEngine:
         # Regla estricta RN03: Solo escala a alerta si supera 0.85
         escalar_alerta = confidence_score > 0.85
 
+        # Normalizar táctica compuesta (ej. "Execution - PowerShell" -> "Execution")
+        tactic_root = mitre_tactic.split(" - ")[0].strip() if mitre_tactic else ""
+
         # Base de la táctica MITRE
         tactic_base = 1
-        if mitre_tactic in ["Execution", "Initial Access", "Privilege Escalation"]:
+        if tactic_root in ["Execution", "Initial Access", "Privilege Escalation", "Persistence", "Credential Access"]:
             tactic_base = 2
-        elif mitre_tactic in ["Command and Control", "Exfiltration", "Impact", "Lateral Movement"]:
+        elif tactic_root in ["Command and Control", "Exfiltration", "Impact", "Lateral Movement"]:
             tactic_base = 3
 
         severity_level = tactic_base

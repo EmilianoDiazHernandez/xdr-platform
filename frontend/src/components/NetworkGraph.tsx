@@ -414,6 +414,16 @@ export function NetworkGraph({
     return <Monitor {...props} />;
   };
 
+  const now = new Date().getTime();
+  const ACTIVE_THREAT_WINDOW_MS = 45000; // Ventana de tiempo real (45s) para amenazas activas en el mapa vivo
+
+  const isRecentTimestamp = (ts?: string) => {
+    if (!ts) return true;
+    const parsed = new Date(ts).getTime();
+    if (Number.isNaN(parsed)) return true;
+    return (now - parsed) <= ACTIVE_THREAT_WINDOW_MS;
+  };
+
   const getEdgeThreatConfig = (
     edge: TopologyEdge,
     sourceNode?: TopologyNode,
@@ -426,19 +436,25 @@ export function NetworkGraph({
 
     let maxSeverityScore = 0; // 0 = sin alerta (azul), 1 = baja (verde), 2 = media (amarillo), 3 = alta (rojo), 4 = crítica (rojo)
 
-    // 1. Verificar eventos correlacionados activos (Attack Flows)
+    // 1. Verificar eventos correlacionados activos en la ventana de tiempo real (Attack Flows)
     for (const ev of events) {
       if (ev.status && ev.status.toLowerCase() !== "abierto") continue;
+      if (!isRecentTimestamp(ev.last_update || ev.start_time)) continue;
+
       const evTarget = (ev.target_node || "").toLowerCase();
       const isSourceMatch = evTarget === sId || (sIp && evTarget === sIp);
       const isTargetMatch = evTarget === tId || (tIp && evTarget === tIp);
 
       if (isSourceMatch || isTargetMatch) {
         let flowMatches = false;
+        let hasNetworkDest = false;
         if (ev.attack_flow && Array.isArray(ev.attack_flow) && ev.attack_flow.length > 0) {
           for (const step of ev.attack_flow) {
             const destIp = (step.dest_ip || "").replace(/\/.*$/, "").trim().toLowerCase();
-            if (destIp && (destIp === tIp || destIp === sIp)) {
+            if (destIp && destIp !== evTarget) {
+              hasNetworkDest = true;
+            }
+            if (destIp && ((isSourceMatch && destIp === tIp) || (isTargetMatch && destIp === sIp))) {
               flowMatches = true;
               const stepSev = Number(step.severidad) || 1;
               if (stepSev > maxSeverityScore) maxSeverityScore = stepSev;
@@ -446,16 +462,18 @@ export function NetworkGraph({
           }
         }
 
-        if (flowMatches || isSourceMatch) {
+        if (flowMatches || (!hasNetworkDest && (isSourceMatch || isTargetMatch))) {
           const evSev = Number(ev.severity) || 1;
           if (evSev > maxSeverityScore) maxSeverityScore = evSev;
         }
       }
     }
 
-    // 2. Verificar alertas directas en los extremos
+    // 2. Verificar alertas directas recientes en los extremos
     for (const alt of alerts) {
       if (alt.disposicion === "Falso positivo" || alt.estado === "Resuelta") continue;
+      if (!isRecentTimestamp(alt.timestamp)) continue;
+
       const aIp = (alt.ip_origen || "").replace(/\/.*$/, "").trim().toLowerCase();
       if (aIp && (aIp === sIp || aIp === tIp)) {
         const sevStr = (alt.severidad || "").toLowerCase();
@@ -469,10 +487,7 @@ export function NetworkGraph({
       }
     }
 
-    // 3. Si alguno de los nodos extremos está marcado como crítico
-    if (sourceNode?.critical || targetNode?.critical) {
-      if (maxSeverityScore < 3) maxSeverityScore = 3;
-    }
+    // 3. La severidad final refleja fielmente las alertas e incidentes activos (DecisionEngine ya pondera activos críticos)
 
     // 4. Mapeo a los colores requeridos:
     if (maxSeverityScore === 0) {
@@ -518,7 +533,6 @@ export function NetworkGraph({
     };
   };
 
-  const now = new Date().getTime();
   const { centerX, centerY } = snowflakeLayout.bounds;
 
   return (
@@ -671,6 +685,43 @@ export function NetworkGraph({
         {finalNodes.map((node) => {
           const isSelected = node.id === selectedNodeId;
           const isCore = node.isCenter;
+          const nIp = (node.ip || "").replace(/\/.*$/, "").trim().toLowerCase();
+          const nId = (node.id || "").toLowerCase();
+
+          let nodeThreatScore = 0;
+          for (const ev of events) {
+            if (ev.status && ev.status.toLowerCase() !== "abierto") continue;
+            if (!isRecentTimestamp(ev.last_update || ev.start_time)) continue;
+            const evTarget = (ev.target_node || "").toLowerCase();
+            if (evTarget === nId || (nIp && evTarget === nIp)) {
+              const s = Number(ev.severity) || 1;
+              if (s > nodeThreatScore) nodeThreatScore = s;
+            }
+          }
+          for (const alt of alerts) {
+            if (alt.disposicion === "Falso positivo" || alt.estado === "Resuelta") continue;
+            if (!isRecentTimestamp(alt.timestamp)) continue;
+            const aIp = (alt.ip_origen || "").replace(/\/.*$/, "").trim().toLowerCase();
+            if (aIp && nIp && aIp === nIp) {
+              const sevStr = (alt.severidad || "").toLowerCase();
+              let num = 0;
+              if (sevStr.includes("crít") || sevStr.includes("crit")) num = 4;
+              else if (sevStr.includes("alt")) num = 3;
+              else if (sevStr.includes("med")) num = 2;
+              else if (sevStr.includes("baj")) num = 1;
+              if (num > nodeThreatScore) nodeThreatScore = num;
+            }
+          }
+
+          const hasActiveHighThreat = nodeThreatScore >= 3;
+          const nodeAlertColor =
+            nodeThreatScore >= 3
+              ? "#ef4444"
+              : nodeThreatScore === 2
+                ? "#eab308"
+                : nodeThreatScore === 1
+                  ? "#22c55e"
+                  : null;
 
           return (
             <div
@@ -703,8 +754,8 @@ export function NetworkGraph({
                       ? "#1e1b4b" 
                       : "var(--bg3)",
                   border: `2px solid ${
-                    node.critical 
-                      ? "#ef4444" 
+                    nodeAlertColor
+                      ? nodeAlertColor
                       : isSelected 
                         ? "#c4b5fd" 
                         : isCore 
@@ -724,9 +775,9 @@ export function NetworkGraph({
               >
                 {getNodeIcon(
                   node, 
-                  isSelected ? "#fff" : node.critical ? "#ef4444" : isCore ? "#a5b4fc" : "#3b82f6"
+                  isSelected ? "#fff" : nodeAlertColor ? nodeAlertColor : isCore ? "#a5b4fc" : "#3b82f6"
                 )}
-                {node.critical && (
+                {hasActiveHighThreat && (
                   <div style={{ position: "absolute", top: -2, right: -2, background: "#ef4444", borderRadius: "50%", padding: "2px" }}>
                     <ShieldAlert size={8} color="#fff" />
                   </div>

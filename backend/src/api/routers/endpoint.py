@@ -62,7 +62,8 @@ async def analizar_proceso(request: Request, logs: List[SysmonLog], bg_tasks: Ba
             if prob_fusion >= 0.85 or otx_score > 0.0 or mitre_software_id:
                 mitre_technique_id, mitre_tactic = get_edr_mitre_mapping(log.proceso, log.cmd)
                 
-            decision = DecisionEngine.evaluate_incident(prob_fusion, False, otx_score, mitre_tactic or "Execution")
+            device_is_critical = await AlertService.es_dispositivo_critico(log.ip_local)
+            decision = DecisionEngine.evaluate_incident(prob_fusion, device_is_critical, otx_score, mitre_tactic or "Execution")
             
             accion = decision["accion"]
             severidad = decision["severidad"]

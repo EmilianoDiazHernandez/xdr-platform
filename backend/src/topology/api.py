@@ -49,8 +49,9 @@ async def get_topology():
                     id_destino::text as target,
                     COUNT(*) as weight,
                     MAX(time) as last_seen,
-                    AVG(probabilidad_anomalia) as risk
+                    COALESCE(AVG(probabilidad_anomalia), 0.0) as risk
                 FROM flujos_trafico
+                WHERE id_origen IS NOT NULL AND id_destino IS NOT NULL
                 GROUP BY id_origen, id_destino
             """)
             edges = [dict(row) for row in enlaces_rows]
@@ -69,6 +70,7 @@ async def get_topology():
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "topology"}
+
 @app.get("/api/v1/topology/events")
 async def get_events():
     pool = Database.get_pool()
@@ -86,10 +88,15 @@ async def get_events():
                     estado as status,
                     severidad_global as severity,
                     probabilidad_global as probability,
-                    attack_flow
+                    CASE 
+                        WHEN jsonb_typeof(attack_flow) = 'array' AND jsonb_array_length(attack_flow) > 20 
+                        THEN jsonb_path_query_array(attack_flow, '$[last - 19 to last]')
+                        ELSE attack_flow
+                    END as attack_flow
                 FROM eventos_correlacionados
                 WHERE estado = 'Abierto'
                 ORDER BY fecha_actualizacion DESC
+                LIMIT 20
             """)
             
             import json
@@ -103,6 +110,7 @@ async def get_events():
             return events
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/api/v1/topology/node_alerts/{device_id}")
 async def get_node_alerts(device_id: str):
     pool = Database.get_pool()

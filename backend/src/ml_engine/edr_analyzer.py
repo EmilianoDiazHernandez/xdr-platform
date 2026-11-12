@@ -201,16 +201,16 @@ def analyze_endpoint(log, historial_actual):
     X_final = hstack([X_tfidf, csr_matrix(X_estructuradas, dtype=np.float64)])
     prob_edr = float(models['model'].predict_proba(X_final)[0][1])
 
-    # Reducción heurística
+    # Reducción heurística para demonios del sistema y software benigno conocido
     rutas_seguras = [
-        "postgresql", "Zoom ", "googleupdater", "hp one agent", "rg", 
-        "system32\\svchost.exe", "microsoft vs code"
+        "postgresql", "zoom ", "googleupdater", "hp one agent", "rg", 
+        "system32\\svchost.exe", "microsoft vs code", "msedge.exe", "msedge"
     ]
     texto_evaluado = f"{log.cmd or ''} {log.proceso or ''}".lower()
     es_software_seguro = any(ruta in texto_evaluado for ruta in rutas_seguras)
 
     if es_software_seguro and not cadena_activa:
         if prob_edr < 0.85:
-            prob_edr = 0.15
+            prob_edr = 0.0000
 
     return prob_edr, cadena_activa

@@ -50,7 +50,8 @@ async def analizar_correo(request: Request, log: EmailLog, bg_tasks: BackgroundT
     mitre_technique_id, mitre_tactic = get_email_mitre_mapping(num_maliciosas)
 
     # Evaluar con DecisionEngine
-    decision = DecisionEngine.evaluate_incident(prob_combined, False, otx_score, mitre_tactic)
+    device_is_critical = await AlertService.es_dispositivo_critico(log.ip_local)
+    decision = DecisionEngine.evaluate_incident(prob_combined, device_is_critical, otx_score, mitre_tactic)
     accion = decision["accion"]
     severidad = decision["severidad"]
     escalar_alerta = decision["escalar_alerta"]
