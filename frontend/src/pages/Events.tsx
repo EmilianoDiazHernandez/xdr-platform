@@ -4,6 +4,42 @@ import { CorrelatedEvent, AttackFlowStep, IncidentTimeline, TimelineItem } from 
 import { getSeverityStyle, getVectorStyle, formatTimestamp } from "../lib/design-tokens";
 import { ShieldAlert, ChevronDown, Activity, Clock, Target, Hash } from "lucide-react";
 
+/* ─── Pasos del timeline: TimelineItem (API) o AttackFlowStep (attack_flow local) ─── */
+
+type PasoTimeline = TimelineItem | AttackFlowStep;
+
+interface PasoNormalizado {
+  vector:              string;
+  descripcion?:        string;
+  severidad?:          string | number;
+  timestamp?:          string;
+  mitre_tactic?:       string | null;
+  mitre_technique_id?: string | null;
+  mitre_software_id?:  string | null;
+  destino?:            string | null;
+  file_hash?:          string | null;
+}
+
+function esTimelineItem(paso: PasoTimeline): paso is TimelineItem {
+  return "step_order" in paso;
+}
+
+// Unifica los campos alternos: descripcion|description, vector|layer, ip_destino|dest_ip
+function normalizarPaso(paso: PasoTimeline): PasoNormalizado {
+  const comunes = {
+    severidad:          paso.severidad,
+    timestamp:          paso.timestamp,
+    mitre_tactic:       paso.mitre_tactic,
+    mitre_technique_id: paso.mitre_technique_id,
+    mitre_software_id:  paso.mitre_software_id,
+    file_hash:          paso.file_hash,
+  };
+  if (esTimelineItem(paso)) {
+    return { ...comunes, vector: paso.vector || "Desconocido", descripcion: paso.descripcion, destino: paso.ip_destino };
+  }
+  return { ...comunes, vector: paso.vector || paso.layer || "Desconocido", descripcion: paso.description, destino: paso.dest_ip };
+}
+
 function AccordionEvent({
   event,
   startExpanded,
@@ -22,7 +58,7 @@ function AccordionEvent({
     if (expanded && !timelineData) {
       setLoadingTimeline(true);
       fetchIncidentTimeline(event.id)
-        .then((data: any) => {
+        .then((data: IncidentTimeline | TimelineItem[]) => {
           if (Array.isArray(data)) {
             setTimelineData({
               id_evento_correlacionado: event.id,
@@ -34,7 +70,7 @@ function AccordionEvent({
               probabilidad_global: event.probability,
               total_pasos: data.length,
               vectores_involucrados: Array.from(
-                new Set(data.map((d: any) => d.vector || d.layer).filter(Boolean))
+                new Set(data.map((d) => d.vector).filter(Boolean))
               ),
               timeline: data,
             });
@@ -50,7 +86,7 @@ function AccordionEvent({
     }
   }, [expanded, event.id, timelineData]);
 
-  const items: Array<TimelineItem | AttackFlowStep> =
+  const items: PasoTimeline[] =
     timelineData?.timeline && timelineData.timeline.length > 0
       ? timelineData.timeline
       : event.attack_flow || [];
@@ -155,9 +191,9 @@ function AccordionEvent({
             </div>
           ) : (
             <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-800">
-              {items.map((step: any, i: number) => {
-                const vectorName = step.vector || step.layer || "Desconocido";
-                const vs = getVectorStyle(vectorName);
+              {items.map((paso, i) => {
+                const step = normalizarPaso(paso);
+                const vs = getVectorStyle(step.vector);
                 const stepSev = getSeverityStyle(step.severidad);
 
                 return (
@@ -205,18 +241,18 @@ function AccordionEvent({
                       </div>
 
                       <p className="text-xs text-slate-200 leading-relaxed">
-                        {step.descripcion || step.description}
+                        {step.descripcion}
                       </p>
 
                       {/* Metadatos Forenses */}
-                      {(step.ip_destino || step.dest_ip || step.file_hash) && (
+                      {(step.destino || step.file_hash) && (
                         <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center gap-4 text-xs font-mono text-slate-400 flex-wrap">
-                          {(step.ip_destino || step.dest_ip) && (
+                          {step.destino && (
                             <div className="flex items-center gap-1.5">
                               <Target size={12} className="text-sky-400" />
                               <span>Destino:</span>
                               <span className="text-slate-200 font-bold">
-                                {step.ip_destino || step.dest_ip}
+                                {step.destino}
                               </span>
                             </div>
                           )}

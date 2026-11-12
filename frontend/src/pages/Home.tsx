@@ -3,11 +3,17 @@ import { KPICards }     from "../components/KPICards";
 import { StatusPanel }  from "../components/StatusPanel";
 import { AlertList }    from "../components/AlertList";
 import { AlertChart }   from "../components/AlertChart";
-import { Alerta, EstadoServicio, CorrelatedEvent, EstadoReporte } from "../types";
+import { Alerta, EstadoServicio, CorrelatedEvent, EstadoReporte, PageId } from "../types";
 import { fetchAlertas, fetchHealth, fetchEvents, REPORT_BASE_URL } from "../api/config";
+import { apiBlob, REPORT_TIMEOUT_MS } from "../api/client";
+import { generarCsv } from "../lib/csv";
+import { descargarBlob } from "../lib/download";
+import { sufijoArchivo } from "../lib/format";
 import { Download, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
-export function Home({ onNavegar }: { onNavegar?: (pagina: string, param?: string) => void }) {
+const CSV_ENCABEZADOS = ["ID", "IP origen", "IP destino", "protocolo", "timestamp", "severidad", "descripción"] as const;
+
+export function Home({ onNavegar }: { onNavegar?: (pagina: PageId, param?: string) => void }) {
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [servicios, setServicios] = useState<EstadoServicio[]>([]);
   const [estadoReporte, setEstadoReporte] = useState<EstadoReporte>("listo");
@@ -59,20 +65,22 @@ export function Home({ onNavegar }: { onNavegar?: (pagina: string, param?: strin
     if (estadoReporte === "generando") return;
     setEstadoReporte("generando");
     try {
-      const response = await fetch(`${REPORT_BASE_URL}/reports/generate?n_alertas=50`, {
-        method: "POST",
-      });
-
-      if (!response.ok) throw new Error("Error en el servidor");
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `XDR-Report-${Date.now()}.${formatoReporte.toLowerCase()}`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
+      // Nombre de descarga según RF15: ALERTAS-YYYYMMDD-HHmm.<ext>
+      const nombre = `ALERTAS-${sufijoArchivo(new Date())}.${formatoReporte.toLowerCase()}`;
+      if (formatoReporte === "PDF") {
+        const blob = await apiBlob(REPORT_BASE_URL, "/reports/generate?n_alertas=50", {
+          method: "POST",
+          timeoutMs: REPORT_TIMEOUT_MS,
+        });
+        descargarBlob(blob, nombre);
+      } else {
+        // CSV generado en el cliente con las alertas individuales cargadas (sin eventos agregados)
+        const filas = alertas
+          .filter(a => !a.isGeneralEvent)
+          .map(a => [a.id, a.ip_origen, a.ip_destino, a.protocolo, a.timestamp, a.severidad, a.descripcion]);
+        if (filas.length === 0) throw new Error("Sin alertas para exportar");
+        descargarBlob(generarCsv(CSV_ENCABEZADOS, filas), nombre);
+      }
 
       setEstadoReporte("exito");
     } catch (e) {

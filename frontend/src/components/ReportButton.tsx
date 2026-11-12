@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Download, Loader, CheckCircle, XCircle } from "lucide-react";
 import { EstadoReporte } from "../types";
 import { REPORT_BASE_URL } from "../api/config";
+import { apiBlob, REPORT_TIMEOUT_MS } from "../api/client";
+import { sufijoArchivo } from "../lib/format";
+import { descargarBlob } from "../lib/download";
 
 export function ReportButton() {
   const [estado, setEstado] = useState<EstadoReporte>("listo");
@@ -11,21 +14,14 @@ export function ReportButton() {
     if (estado === "generando") return;
     setEstado("generando");
     try {
-      const response = await fetch(`${REPORT_BASE_URL}/reports/generate?n_alertas=50`, {
-        method: "POST"
+      const blob = await apiBlob(REPORT_BASE_URL, "/reports/generate?n_alertas=50", {
+        method: "POST",
+        timeoutMs: REPORT_TIMEOUT_MS,
       });
 
-      if (!response.ok) throw new Error("Error en el servidor");
+      // Nombre de descarga según RF15: ALERTAS-YYYYMMDD-HHmm.pdf
+      descargarBlob(blob, `ALERTAS-${sufijoArchivo(new Date())}.pdf`);
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `XDR-Report-${new Date().getTime()}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      
       setEstado("exito");
     } catch (e) {
       console.error("Error generando reporte:", e);

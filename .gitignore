@@ -25,3 +25,6 @@ backend/models_data_backup_v2/
 # Emulation Runtime Artifacts
 **/zeek_logs/
 *.stream_state.json
+
+# Volcado local de repomix (puede contener credenciales)
+repomix-output.xml

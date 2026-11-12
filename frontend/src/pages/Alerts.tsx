@@ -1,23 +1,97 @@
 import { useEffect, useState, useMemo } from "react";
 import { fetchAlertas, updateAlertStatus } from "../api/config";
-import { Alerta, EstadoAlerta, DisposicionAlerta } from "../types";
+import { Alerta, EstadoAlerta, DisposicionAlerta, PageId } from "../types";
 import { getSeverityStyle, getVectorStyle, formatTimestamp } from "../lib/design-tokens";
-import { Search, Filter, ArrowUpRight, ShieldAlert, RefreshCw } from "lucide-react";
+import { fechaDe, sufijoArchivo } from "../lib/format";
+import { generarCsv } from "../lib/csv";
+import { descargarBlob } from "../lib/download";
+import { Search, Filter, ArrowUpRight, ShieldAlert, RefreshCw, Download } from "lucide-react";
 import { AlertStatusDropdown } from "../components/AlertStatusDropdown";
 import { DispositionModal } from "../components/DispositionModal";
+
+/* ─── Filtros persistentes (CU-06) y exportación CSV (CU-12) ─── */
+
+const FILTROS_KEY = "xdr.filtros.alertas";
+
+const MSG_RANGO_INVALIDO = "La fecha de inicio no puede ser posterior a la fecha de fin.";
+const MSG_SIN_RESULTADOS = "No se encontraron alertas con los criterios seleccionados.";
+const MSG_SIN_EXPORTAR   = "Sin alertas para exportar con los filtros actuales.";
+
+const CSV_ENCABEZADOS = ["ID", "IP origen", "IP destino", "protocolo", "timestamp", "severidad", "descripción"] as const;
+
+interface FiltrosGuardados {
+  busqueda:  string;
+  severidad: string; // "todas" | "crítica" | "alta" | "media" | "baja"
+  desde:     string; // YYYY-MM-DD o ""
+  hasta:     string;
+}
+
+const FILTROS_VACIOS: FiltrosGuardados = { busqueda: "", severidad: "todas", desde: "", hasta: "" };
+
+function leerFiltros(): FiltrosGuardados {
+  try {
+    const raw = sessionStorage.getItem(FILTROS_KEY);
+    if (!raw) return FILTROS_VACIOS;
+    const p: unknown = JSON.parse(raw);
+    if (typeof p !== "object" || p === null) return FILTROS_VACIOS;
+    const v = p as Record<string, unknown>;
+    const texto = (x: unknown, def: string) => (typeof x === "string" ? x : def);
+    return {
+      busqueda:  texto(v.busqueda, ""),
+      severidad: texto(v.severidad, "todas"),
+      desde:     texto(v.desde, ""),
+      hasta:     texto(v.hasta, ""),
+    };
+  } catch {
+    return FILTROS_VACIOS;
+  }
+}
+
+function guardarFiltros(f: FiltrosGuardados): void {
+  try {
+    sessionStorage.setItem(FILTROS_KEY, JSON.stringify(f));
+  } catch {
+    // Almacenamiento no disponible: los filtros solo duran mientras la vista esté montada
+  }
+}
 
 export function Alerts({
   onNavegar,
   eventoSeleccionado: _eventoSeleccionado,
 }: {
-  onNavegar?: (pagina: string, param?: string) => void;
+  onNavegar?: (pagina: PageId, param?: string) => void;
   eventoSeleccionado?: string | null;
 } = {}) {
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroSeveridad, setFiltroSeveridad] = useState<string>("todas");
+  const [inicial] = useState(leerFiltros);
+  const [busqueda, setBusqueda] = useState(inicial.busqueda);
+  const [filtroSeveridad, setFiltroSeveridad] = useState<string>(inicial.severidad);
   const [filtroVector, setFiltroVector] = useState<string>("todos");
+  const [desde, setDesde] = useState(inicial.desde);
+  const [hasta, setHasta] = useState(inicial.hasta);
+  const [avisoExportar, setAvisoExportar] = useState<string | null>(null);
+
+  useEffect(() => {
+    guardarFiltros({ busqueda, severidad: filtroSeveridad, desde, hasta });
+  }, [busqueda, filtroSeveridad, desde, hasta]);
+
+  useEffect(() => {
+    if (!avisoExportar) return;
+    const t = setTimeout(() => setAvisoExportar(null), 4000);
+    return () => clearTimeout(t);
+  }, [avisoExportar]);
+
+  const rangoInvalido = desde !== "" && hasta !== "" && desde > hasta;
+  const hayFiltros = busqueda !== "" || filtroSeveridad !== "todas" || filtroVector !== "todos" || desde !== "" || hasta !== "";
+
+  const restablecerFiltros = () => {
+    setBusqueda("");
+    setFiltroSeveridad("todas");
+    setFiltroVector("todos");
+    setDesde("");
+    setHasta("");
+  };
 
   // Estado local para persistir el ciclo de vida sin que el polling de 3s lo sobreescriba
   const [statusOverrides, setStatusOverrides] = useState<
@@ -91,6 +165,13 @@ export function Alerts({
         }
       }
 
+      // Filtro por rango de fechas (con un rango inválido no se aplica)
+      if (!rangoInvalido) {
+        const dia = fechaDe(al.timestamp);
+        if (desde && dia < desde) return false;
+        if (hasta && dia > hasta) return false;
+      }
+
       // Filtro de texto libre (IP, descripción, técnica MITRE, software, estado o disposición)
       if (busqueda.trim()) {
         const query = busqueda.toLowerCase().trim();
@@ -105,7 +186,18 @@ export function Alerts({
 
       return true;
     });
-  }, [alertasConEstado, filtroSeveridad, filtroVector, busqueda]);
+  }, [alertasConEstado, filtroSeveridad, filtroVector, busqueda, desde, hasta, rangoInvalido]);
+
+  const handleExportarCsv = () => {
+    if (alertasFiltradas.length === 0) {
+      setAvisoExportar(MSG_SIN_EXPORTAR);
+      return;
+    }
+    const filas = alertasFiltradas.map(al => [
+      al.id, al.ip_origen, al.ip_destino, al.protocolo, al.timestamp, al.severidad, al.descripcion,
+    ]);
+    descargarBlob(generarCsv(CSV_ENCABEZADOS, filas), `ALERTAS-${sufijoArchivo(new Date())}.csv`);
+  };
 
   const conteoSeveridades = useMemo(() => {
     return {
@@ -174,6 +266,16 @@ export function Alerts({
             Todas ({conteoSeveridades.todas})
           </button>
           <button
+            onClick={() => setFiltroSeveridad("crítica")}
+            className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
+              filtroSeveridad === "crítica"
+                ? "bg-red-500/20 text-red-300 border-red-500/40 shadow-sm"
+                : "bg-slate-950/60 text-slate-400 border-slate-800/60 hover:text-red-400"
+            }`}
+          >
+            Crítica ({conteoSeveridades.critica})
+          </button>
+          <button
             onClick={() => setFiltroSeveridad("alta")}
             className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
               filtroSeveridad === "alta"
@@ -206,6 +308,61 @@ export function Alerts({
         </div>
       </div>
 
+      {/* Rango de fechas + exportación CSV */}
+      <div className="flex flex-wrap items-end gap-3 flex-shrink-0 bg-slate-900/80 p-3 rounded-xl border border-slate-800/80">
+        <div>
+          <label htmlFor="filtro-desde" className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Desde
+          </label>
+          <input
+            id="filtro-desde"
+            type="date"
+            value={desde}
+            onChange={(e) => setDesde(e.target.value)}
+            className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 [color-scheme:dark]"
+          />
+        </div>
+        <div>
+          <label htmlFor="filtro-hasta" className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Hasta
+          </label>
+          <input
+            id="filtro-hasta"
+            type="date"
+            value={hasta}
+            onChange={(e) => setHasta(e.target.value)}
+            className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 [color-scheme:dark]"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1 min-w-0">
+          {rangoInvalido && (
+            <span role="alert" className="text-xs text-amber-400">{MSG_RANGO_INVALIDO}</span>
+          )}
+          {avisoExportar && (
+            <span role="status" className="text-xs text-amber-400">{avisoExportar}</span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto">
+          {hayFiltros && (
+            <button
+              onClick={restablecerFiltros}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-lg border bg-slate-950/60 text-slate-400 border-slate-800/60 hover:text-slate-200 transition-colors"
+            >
+              Restablecer filtros
+            </button>
+          )}
+          <button
+            onClick={handleExportarCsv}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors"
+          >
+            <Download size={13} />
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
       {/* Tabla de Alertas de Alta Densidad SOC */}
       <div className="flex-1 min-h-0 bg-slate-900/90 border border-slate-800/80 rounded-xl overflow-hidden shadow-sm flex flex-col">
         <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar">
@@ -228,14 +385,10 @@ export function Alerts({
                   <td colSpan={8} className="py-16 text-center text-slate-500">
                     <div className="flex flex-col items-center gap-2">
                       <Filter size={24} className="opacity-40" />
-                      <p className="text-xs">No se encontraron alertas que coincidan con los filtros.</p>
-                      {(busqueda || filtroSeveridad !== "todas" || filtroVector !== "todos") && (
+                      <p className="text-xs">{MSG_SIN_RESULTADOS}</p>
+                      {hayFiltros && (
                         <button
-                          onClick={() => {
-                            setBusqueda("");
-                            setFiltroSeveridad("todas");
-                            setFiltroVector("todos");
-                          }}
+                          onClick={restablecerFiltros}
                           className="text-xs text-indigo-400 hover:underline mt-1"
                         >
                           Restablecer filtros
