@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { KPICards }     from "../components/KPICards";
-import { StatusPanel }  from "../components/StatusPanel";
 import { AlertList }    from "../components/AlertList";
 import { AlertChart }   from "../components/AlertChart";
-import { Alerta, EstadoServicio, CorrelatedEvent, EstadoReporte, PageId } from "../types";
-import { fetchAlertas, fetchHealth, fetchEvents, REPORT_BASE_URL } from "../api/config";
+import { Alerta, CorrelatedEvent, EstadoReporte, PageId } from "../types";
+import { fetchAlertas, fetchEvents, REPORT_BASE_URL } from "../api/config";
 import { apiBlob, REPORT_TIMEOUT_MS } from "../api/client";
 import { generarCsv } from "../lib/csv";
 import { descargarBlob } from "../lib/download";
@@ -15,7 +14,6 @@ const CSV_ENCABEZADOS = ["ID", "IP origen", "IP destino", "protocolo", "timestam
 
 export function Home({ onNavegar }: { onNavegar?: (pagina: PageId, param?: string) => void }) {
   const [alertas, setAlertas] = useState<Alerta[]>([]);
-  const [servicios, setServicios] = useState<EstadoServicio[]>([]);
   const [estadoReporte, setEstadoReporte] = useState<EstadoReporte>("listo");
   const [formatoReporte, setFormatoReporte] = useState<"PDF" | "CSV">("PDF");
 
@@ -42,15 +40,6 @@ export function Home({ onNavegar }: { onNavegar?: (pagina: PageId, param?: strin
         }
         
         setAlertas([...generalEventAlerts, ...dataAlertas]);
-
-        const health = await fetchHealth();
-        const servs: EstadoServicio[] = [
-          { nombre: "Capa Red", activo: health.capas.red.activa, ultima_verificacion: new Date().toISOString() },
-          { nombre: "Capa Endpoint", activo: health.capas.endpoint.activa, ultima_verificacion: new Date().toISOString() },
-          { nombre: "Capa Email", activo: health.capas.email.activa, ultima_verificacion: new Date().toISOString() },
-          { nombre: "Redis Fusion", activo: health.redis.activo, ultima_verificacion: new Date().toISOString() },
-        ];
-        setServicios(servs);
       } catch (e) {
         console.error("Error cargando dashboard:", e);
       }
@@ -158,10 +147,7 @@ export function Home({ onNavegar }: { onNavegar?: (pagina: PageId, param?: strin
       {/* Fila 1: KPIs Principales (4 columnas simétricas) */}
       <KPICards alertas={alertas} />
 
-      {/* Fila 2: Estado de Sensores y Servicios (4 columnas simétricas alineadas) */}
-      <StatusPanel servicios={servicios} />
-
-      {/* Fila 3: Alertas Recientes + Gráficas Forenses (Emparejadas simétricamente en altura) */}
+      {/* Fila 2: Alertas Recientes + Gráficas Forenses (Emparejadas simétricamente en altura) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <AlertList alertas={alertas} onNavegar={onNavegar} />
         <AlertChart alertas={alertas} />
