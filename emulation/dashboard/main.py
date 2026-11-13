@@ -232,27 +232,48 @@ def get_topology_info():
 
 @app.post("/api/attack/network")
 def attack_network():
-    """Ordena al nodo Atacante ejecutar un escaneo TCP SYN y ráfagas de paquetes hacia la DMZ."""
-    logger.info(f"Orquestando escaneo de red en {ATTACKER_URL} -> {WEB_SRV_IP}")
+    """
+    Ordena al nodo Atacante ejecutar exclusivamente un escaneo de descubrimiento
+    de puertos TCP SYN (nmap) hacia la DMZ (MITRE TA0043 - Reconnaissance / T1595).
+    Se desacopla del ataque de flood para no mezclar Reconocimiento con Denegación de Servicio.
+    """
+    logger.info(f"Orquestando escaneo de reconocimiento (nmap) en {ATTACKER_URL} -> {WEB_SRV_IP}")
     try:
-        # 1. Escaneo de puertos L4
         scan_payload = {"target_ip": WEB_SRV_IP, "ports": "80,445,25,5432"}
         res_scan = requests.post(f"{ATTACKER_URL}/attack/scan", json=scan_payload, timeout=20.0)
-        
-        # 2. Ráfaga de paquetes hacia el puerto 80
-        flood_payload = {"target_ip": WEB_SRV_IP, "target_port": 80, "count": 40, "delay": 0.01}
-        res_flood = requests.post(f"{ATTACKER_URL}/attack/flood", json=flood_payload, timeout=10.0)
-        
+
         return {
             "status": "success",
-            "message": "Tráfico L3/L4 real emitido físicamente desde 185.15.2.2 hacia la DMZ (172.16.0.10)",
+            "message": f"Escaneo de reconocimiento TCP SYN (nmap) emitido desde 185.15.2.2 hacia la DMZ ({WEB_SRV_IP})",
             "details": {
-                "scan": res_scan.json(),
+                "scan": res_scan.json()
+            }
+        }
+    except Exception as e:
+        logger.error(f"Fallo contactando a Atacante para escaneo: {e}")
+        return {"status": "error", "message": f"Error comunicando con Atacante ({ATTACKER_URL}): {str(e)}"}
+
+
+@app.post("/api/attack/flood")
+def attack_flood():
+    """
+    Escenario independiente para probar Denegación de Servicio (MITRE TA0040 - Impact / T1498):
+    Ordena al nodo Atacante emitir una ráfaga volumétrica de paquetes TCP hacia la DMZ.
+    """
+    logger.info(f"Orquestando ráfaga DoS (TCP Flood) en {ATTACKER_URL} -> {WEB_SRV_IP}:80")
+    try:
+        flood_payload = {"target_ip": WEB_SRV_IP, "target_port": 80, "count": 60, "delay": 0.01}
+        res_flood = requests.post(f"{ATTACKER_URL}/attack/flood", json=flood_payload, timeout=15.0)
+
+        return {
+            "status": "success",
+            "message": f"Ráfaga volumétrica TCP Flood (DoS) emitida desde 185.15.2.2 hacia {WEB_SRV_IP}:80",
+            "details": {
                 "flood": res_flood.json()
             }
         }
     except Exception as e:
-        logger.error(f"Fallo contactando a Atacante: {e}")
+        logger.error(f"Fallo contactando a Atacante para Flood DoS: {e}")
         return {"status": "error", "message": f"Error comunicando con Atacante ({ATTACKER_URL}): {str(e)}"}
 
 @app.post("/api/attack/endpoint")

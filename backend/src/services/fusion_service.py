@@ -18,8 +18,10 @@ class FusionService:
                 await client.sadd(llave_scan, log.id_resp_p)
                 await client.expire(llave_scan, 10)
                 
+                # En ciberseguridad operativa, tocar >= 4 puertos distintos de un mismo destino
+                # en una ventana de 10s desde el mismo origen es indicador de barrido de puertos (nmap).
                 puertos_tocados = await client.scard(llave_scan)
-                if puertos_tocados >= 5:
+                if puertos_tocados >= 4:
                     es_escaneo = True
                 
                 llave_rate = f"rate_tcp:{log.orig_ip}"

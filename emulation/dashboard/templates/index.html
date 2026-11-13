@@ -195,16 +195,29 @@
                     </div>
                 </div>
 
-                <!-- Capa Red -->
+                <!-- Capa Red: Reconocimiento -->
                 <div class="p-5 bg-slate-950 rounded-xl border border-red-500/30 hover:border-red-500/60 transition flex flex-col justify-between">
                     <div>
                         <h3 class="font-bold text-red-400 mb-1.5 text-base">Reconocimiento (Red)</h3>
                         <p class="text-xs text-slate-400 mb-4">
-                            Escaneo TCP SYN (`nmap`) y ráfaga de paquetes (`hping3`) desde el segmento WAN hacia la DMZ.
+                            Escaneo de descubrimiento de puertos TCP SYN (`nmap`) hacia `80,445,25,5432` desde el segmento WAN hacia la DMZ (`T1595`).
                         </p>
                     </div>
                     <button onclick="lanzarAtaque('network')" class="w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-2 px-3 rounded-lg transition shadow text-xs">
-                        Lanzar Ataque de Red
+                        Lanzar Escaneo de Red (nmap)
+                    </button>
+                </div>
+
+                <!-- Capa Red: Denegación de Servicio (Impacto) -->
+                <div class="p-5 bg-slate-950 rounded-xl border border-rose-500/30 hover:border-rose-500/60 transition flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-rose-400 mb-1.5 text-base">Denegación de Servicio (Impacto)</h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            Ráfaga volumétrica de conexiones TCP (`hping3` / TCP Flood) desde WAN hacia el puerto 80 de la DMZ (`T1498`).
+                        </p>
+                    </div>
+                    <button onclick="lanzarAtaque('flood')" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 px-3 rounded-lg transition shadow text-xs">
+                        Lanzar Ráfaga DoS (Flood)
                     </button>
                 </div>
 

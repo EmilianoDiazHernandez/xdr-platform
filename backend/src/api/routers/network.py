@@ -146,7 +146,15 @@ async def analizar_trafico(request: Request, logs: List[ZeekLog], bg_tasks: Back
                 # Map MITRE Technique if it's anomalous or has high score
                 if prob_fusion >= 0.85 or otx_score > 0.0 or es_anomalia_nosup:
                     from src.services.mitre_mapping import get_network_mitre_mapping
-                    mitre_technique_id, mitre_tactic = get_network_mitre_mapping(log.resp_p, log.proto)
+                    mitre_technique_id, mitre_tactic = get_network_mitre_mapping(
+                        port=log.resp_p,
+                        proto=log.proto,
+                        conn_state=getattr(log, "conn_state", None),
+                        orig_bytes=getattr(log, "orig_bytes", None),
+                        es_escaneo=es_escaneo,
+                        es_ataque_volumetrico=es_ataque_volumetrico,
+                        is_external_src=is_external(log.orig_ip),
+                    )
 
                 device_is_critical = await AlertService.es_dispositivo_critico(log.orig_ip) or await AlertService.es_dispositivo_critico(log.resp_ip)
                 decision = DecisionEngine.evaluate_incident(prob_fusion, device_is_critical, otx_score, mitre_tactic)
