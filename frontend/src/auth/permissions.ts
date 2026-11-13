@@ -5,7 +5,6 @@ import {
   Network,
   Bell,
   CalendarDays,
-  Radar,
   FileText,
   Users,
   Server,
@@ -19,7 +18,7 @@ export const ACCESS: Record<PageId, readonly Role[]> = {
   "topologia":          ["security_analyst"],
   "alertas":            ["security_analyst"],
   "eventos":            ["security_analyst"],
-  "anomalias":          ["security_analyst"],
+  "anomalias":          [],
   "reportes":           ["security_analyst"],
   "admin-usuarios":     ["sys_admin"],
   "admin-servicios":    ["sys_admin"],
@@ -64,7 +63,6 @@ export const MENU_BY_ROLE: Record<Role, MenuSection[]> = {
       items: [
         { id: "alertas",   label: "Alertas",                    Icon: Bell },
         { id: "eventos",   label: "Incidentes Correlacionados", Icon: CalendarDays },
-        { id: "anomalias", label: "Anomalías",                  Icon: Radar },
       ],
     },
     {
