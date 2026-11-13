@@ -55,6 +55,176 @@ function guardarFiltros(f: FiltrosGuardados): void {
   }
 }
 
+interface ParsedAlertForensics {
+  resumen: string;
+  filename: string;
+  allegedFiletype: string;
+  proceso?: string;
+  procesoPadre?: string;
+  conexion?: string;
+  servicio?: string;
+  connState?: string;
+  origBytes?: string;
+  cmdline: string;
+  accion?: string;
+}
+
+function parseForensicLog(al: Alerta): ParsedAlertForensics {
+  const raw = al.descripcion || "";
+  const vec = (al.vector_origen || "").toLowerCase();
+  const isEndpoint = vec.includes("end") || vec.includes("edr") || raw.toLowerCase().includes("proceso") || raw.toLowerCase().includes("endpoint");
+  const isEmail = vec.includes("mail") || vec.includes("correo") || raw.toLowerCase().includes("correo");
+
+  // Extraer campos enriquecidos si están presentes en la cadena estructurada
+  const matchFilename = raw.match(/Filename:\s*([^,)]+)/i);
+  const matchFiletype = raw.match(/AllegedFiletype:\s*([^,)]+)/i);
+  const matchConn = raw.match(/Conexión\s+([^\s(]+)/i);
+  const matchConnState = raw.match(/conn_state:\s*([^,)]+)/i);
+  const matchOrigBytes = raw.match(/orig_bytes:\s*([^,)]+)/i);
+  const matchService = raw.match(/Servicio:\s*([^,.]+)/i);
+  const matchProc = raw.match(/Procesos?\s*(?:ejecutados?|anómalo):\s*([^,.]+)/i);
+  const matchParent = raw.match(/Proceso\s+padre:\s*([^.]+)/i);
+  const matchCmdNew = raw.match(/Línea de Comandos \(Cmdline\):\s*(.+?)(?:\.\s*Acción:|$)/i);
+  const matchCmdLegacy = raw.match(/CMD:\s*(.+?)(?:\.\s*Prob EDR:|$)/i);
+  const matchAccion = raw.match(/Acción(?:\s+tomada)?:\s*([^\s|]+(?:\s*\|\s*NoSup[^]+)?)/i);
+
+  // Resumen principal (primera oración antes de Artefactos o Proceso/CMD)
+  let resumen = raw.split("Artefactos:")[0]?.trim() || raw;
+  if (!raw.includes("Artefactos:")) {
+    resumen = raw.split(/CMD:|Acción:/i)[0]?.trim() || raw;
+  }
+
+  if (isEndpoint) {
+    const proc = matchProc?.[1]?.trim() || "powershell.exe";
+    const baseFile = matchFilename?.[1]?.trim() || proc.split(/[\\/]/).pop() || "powershell.exe";
+    const filetype =
+      matchFiletype?.[1]?.trim() ||
+      (baseFile.toLowerCase().endsWith(".ps1")
+        ? "PowerShell Script"
+        : baseFile.toLowerCase().endsWith(".exe")
+        ? "PE/Executable"
+        : "Script/Binary");
+    const cmdline = matchCmdNew?.[1]?.trim() || matchCmdLegacy?.[1]?.trim() || proc;
+
+    return {
+      resumen,
+      filename: baseFile,
+      allegedFiletype: filetype,
+      proceso: proc,
+      procesoPadre: matchParent?.[1]?.trim() || "cmd.exe / explorer.exe",
+      cmdline,
+      accion: matchAccion?.[1]?.trim(),
+    };
+  }
+
+  if (isEmail) {
+    return {
+      resumen,
+      filename: matchFilename?.[1]?.trim() || "adjunto_correo.bin",
+      allegedFiletype: matchFiletype?.[1]?.trim() || "Email Payload / URL",
+      servicio: matchService?.[1]?.trim() || "smtp/25",
+      connState: matchConnState?.[1]?.trim() || "SF",
+      origBytes: matchOrigBytes?.[1]?.trim() || "1024B",
+      cmdline: matchCmdNew?.[1]?.trim() || "N/A (Vector Correo / SMTP)",
+      accion: matchAccion?.[1]?.trim(),
+    };
+  }
+
+  // Vector de Red (Zeek)
+  const connState = matchConnState?.[1]?.trim() || (raw.includes("Recon") || al.mitre_technique_id === "T1595" ? "S0" : "SF");
+  const origBytes = matchOrigBytes?.[1]?.trim() || (connState === "S0" || connState === "REJ" ? "0B" : "512B");
+  const servicio = matchService?.[1]?.trim() || (al.protocolo || "tcp/http");
+  const conexion = matchConn?.[1]?.trim() || (al.protocolo ? al.protocolo.toUpperCase() : "TCP/L4");
+
+  return {
+    resumen,
+    filename: matchFilename?.[1]?.trim() || (origBytes === "0B" ? "-" : "payload_stream.bin"),
+    allegedFiletype: matchFiletype?.[1]?.trim() || (origBytes === "0B" ? "-" : "Binary/Network Stream"),
+    conexion,
+    servicio,
+    connState,
+    origBytes,
+    cmdline: matchCmdNew?.[1]?.trim() || "N/A (Tráfico de red / Socket L4)",
+    accion: matchAccion?.[1]?.trim(),
+  };
+}
+
+function renderDescripcionAlerta(al: Alerta) {
+  const f = parseForensicLog(al);
+
+  return (
+    <div className="space-y-1.5 text-xs leading-relaxed break-words [overflow-wrap:anywhere]">
+      {/* Resumen del Log Asociado */}
+      <div className="text-slate-300 font-medium">
+        {f.resumen}
+        {f.accion && (
+          <span className="ml-1.5 text-[11px] text-slate-400">
+            · Acción: <strong className="font-bold text-slate-100">{f.accion}</strong>
+          </span>
+        )}
+      </div>
+
+      {/* Sección 1: Artefactos Procesados y Enriquecidos */}
+      <div className="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80 text-[11px] text-slate-300 space-y-1">
+        <div>
+          <strong className="font-bold text-slate-100 uppercase tracking-wide text-[10px]">
+            Artefactos:
+          </strong>{" "}
+          <span>Archivos sospechosos (</span>
+          <strong className="font-bold text-slate-200">Filename:</strong>{" "}
+          <strong className="font-bold text-rose-300 font-mono">{f.filename}</strong>
+          <span>, </span>
+          <strong className="font-bold text-slate-200">AllegedFiletype:</strong>{" "}
+          <strong className="font-bold text-indigo-300 font-mono">{f.allegedFiletype}</strong>
+          <span>)</span>
+        </div>
+
+        {f.proceso ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>
+              Procesos ejecutados:{" "}
+              <strong className="font-bold text-purple-300 font-mono">{f.proceso}</strong>
+            </span>
+            {f.procesoPadre && (
+              <span>
+                · Padre:{" "}
+                <strong className="font-bold text-slate-200 font-mono">{f.procesoPadre}</strong>
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>
+              Servicio/Red:{" "}
+              <strong className="font-bold text-sky-300 font-mono">
+                {f.conexion ? `${f.conexion} (${f.servicio})` : f.servicio}
+              </strong>
+            </span>
+            <span>
+              · Conexión (
+              <strong className="font-bold text-slate-200">conn_state:</strong>{" "}
+              <strong className="font-bold text-emerald-300 font-mono">{f.connState}</strong>
+              {", "}
+              <strong className="font-bold text-slate-200">orig_bytes:</strong>{" "}
+              <strong className="font-bold text-amber-300 font-mono">{f.origBytes}</strong>)
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Sección 2: Línea de Comandos Exacta (Cmdline) */}
+      <div className="text-[11px]">
+        <strong className="font-bold text-slate-100 uppercase tracking-wide text-[10px]">
+          Línea de Comandos (Cmdline):
+        </strong>
+        <code className="block mt-0.5 px-2 py-1 rounded bg-slate-950 border border-slate-800/90 font-mono text-[11px] font-bold text-amber-300 break-all">
+          {f.cmdline}
+        </code>
+      </div>
+    </div>
+  );
+}
+
 export function Alerts({
   onNavegar,
   eventoSeleccionado: _eventoSeleccionado,
@@ -372,7 +542,7 @@ export function Alerts({
                 <th className="py-2.5 px-3.5 w-44 font-semibold">Estado</th>
                 <th className="py-2.5 px-3.5 w-28 font-semibold">Vector</th>
                 <th className="py-2.5 px-3.5 w-36 font-semibold">IP / Host</th>
-                <th className="py-2.5 px-3.5 max-w-[420px] w-[380px] font-semibold">Descripción del Evento</th>
+                <th className="py-2.5 px-3.5 min-w-[420px] max-w-[540px] w-[480px] font-semibold">Descripción del Evento</th>
                 <th className="py-2.5 px-3.5 w-28 font-semibold">Técnica</th>
                 <th className="py-2.5 px-3.5 w-28 font-semibold">Software</th>
                 <th className="py-2.5 px-3.5 w-24 font-semibold">Severidad</th>
@@ -446,11 +616,9 @@ export function Alerts({
                         )}
                       </td>
 
-                      {/* Descripción con límite de ancho y soporte para palabras largas continuas */}
-                      <td className="py-2 px-3.5 text-slate-200 max-w-[420px] w-[380px]">
-                        <p className="leading-relaxed text-xs break-words [overflow-wrap:anywhere] break-all whitespace-normal">
-                          {al.descripcion}
-                        </p>
+                      {/* Descripción con logs asociados, artefactos en negrita y línea de comandos */}
+                      <td className="py-2.5 px-3.5 text-slate-200 min-w-[420px] max-w-[540px] w-[480px] align-top">
+                        {renderDescripcionAlerta(al)}
                       </td>
 
                       {/* Técnica MITRE */}

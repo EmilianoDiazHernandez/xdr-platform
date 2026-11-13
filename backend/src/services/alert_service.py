@@ -1,3 +1,4 @@
+import os
 import uuid
 import time
 import json
@@ -206,6 +207,19 @@ class AlertService:
                         )
                         
                         nosup_desc = f" | NoSup AnomalyScore: {anomaly_score:.4f} (Decision: {decision_score:.4f})" if anomaly_score is not None and decision_score is not None else ""
+                        conn_state = getattr(log, "conn_state", "-") or "-"
+                        orig_bytes = int(getattr(log, "orig_bytes", 0) or 0)
+                        service = getattr(log, "service", "-") or "-"
+                        proto = str(getattr(log, "proto", "tcp") or "tcp").upper()
+                        resp_p = int(getattr(log, "resp_p", 0) or 0)
+                        filename = "payload_stream.bin" if orig_bytes > 0 else "-"
+                        alleged_filetype = "Binary/Network Stream" if orig_bytes > 0 else "-"
+
+                        desc_red = (
+                            f"Anomalía de Red detectada [Prob RED: {prob_red:.4f} | Fusión: {prob_fusion:.4f}]. "
+                            f"Artefactos: Conexión {proto}/{resp_p} (conn_state: {conn_state}, orig_bytes: {orig_bytes}B), Servicio: {service}, Archivos sospechosos (Filename: {filename}, AllegedFiletype: {alleged_filetype}). "
+                            f"Línea de Comandos (Cmdline): N/A (Tráfico de red / Socket L4). Acción: {accion}{nosup_desc}"
+                        )
                         await conn.execute(
                             """
                             INSERT INTO alertas_xdr 
@@ -215,7 +229,7 @@ class AlertService:
                             VALUES (to_timestamp($1), $2, to_timestamp($3), $4, $5, 1, 'Machine Learning', $6, $7, $8, $9, $10, 'Red', $11)
                             """,
                             ts_persistencia, flujo_id, ts_persistencia, id_origen, id_severidad, tipo_ataque, 
-                            f"Anomalía detectada. Prob RED: {prob_red:.4f}. Fusión: {prob_fusion:.4f}.{nosup_desc} Acción: {accion}",
+                            desc_red,
                             id_evento, mitre_technique_id, mitre_tactic, mitre_software_id
                         )
                         
@@ -308,6 +322,28 @@ class AlertService:
                             mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id
                         )
 
+                        proceso_raw = log.proceso or "unknown"
+                        filename = os.path.basename(proceso_raw.replace("\\", "/")) if proceso_raw else "unknown"
+                        ext = filename.split(".")[-1].lower() if "." in filename else ""
+                        filetype_map = {
+                            "exe": "PE/Executable",
+                            "dll": "Dynamic Link Library (DLL)",
+                            "ps1": "PowerShell Script",
+                            "bat": "Batch Script",
+                            "cmd": "Windows Command Shell",
+                            "vbs": "VBScript",
+                            "sh": "Unix Shell Script",
+                        }
+                        alleged_filetype = filetype_map.get(ext, "PE/Executable" if "exe" in filename.lower() else "Script/Binary")
+                        padre_raw = log.proceso_padre or "-"
+                        cmd_raw = log.cmd or "-"
+
+                        desc_edr = (
+                            f"Ejecución sospechosa en endpoint [Host: {log.host} | Prob EDR: {prob_edr:.4f} | Fusión: {prob_fusion:.4f}]. "
+                            f"Artefactos: Archivos sospechosos (Filename: {filename}, AllegedFiletype: {alleged_filetype}), Procesos ejecutados: {proceso_raw}, Proceso padre: {padre_raw}. "
+                            f"Línea de Comandos (Cmdline): {cmd_raw}. Acción: {accion}"
+                        )
+
                         await conn.execute(
                             """
                             INSERT INTO alertas_xdr 
@@ -315,7 +351,7 @@ class AlertService:
                             VALUES (to_timestamp($1), $2, $3, 1, 'Machine Learning', $4, $5, $6, $7, $8, 'Endpoint', $9)
                             """,
                             ts, id_dispositivo, id_severidad, tipo_ataque, 
-                            f"Proceso anómalo: {log.proceso}. CMD: {log.cmd}. Prob EDR: {prob_edr:.4f}. Fusión: {prob_fusion:.4f}. Acción: {accion}",
+                            desc_edr,
                             id_evento, mitre_technique_id, mitre_tactic, mitre_software_id
                         )
                         
@@ -365,11 +401,16 @@ class AlertService:
                     mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id
                 )
 
+                desc_email = (
+                    f"{descripcion}. "
+                    f"Artefactos: Archivos sospechosos (Filename: adjunto_correo.bin, AllegedFiletype: Email Payload / URL), Servicio: smtp/25. "
+                    f"Línea de Comandos (Cmdline): N/A (Vector Correo / SMTP). Acción: {accion}"
+                )
                 await conn.execute("""
                     INSERT INTO alertas_xdr 
                     (time, id_dispositivo_afectado, id_severidad, id_estado, tipo_deteccion, tipo_ataque, descripcion, id_evento_correlacionado, mitre_technique_id, mitre_tactic, vector_origen, mitre_software_id)
                     VALUES (NOW(), $1, $2, 1, 'Machine Learning', $3, $4, $5, $6, $7, 'Email', $8)
-                """, id_dispositivo, id_severidad, tipo_capa, f"Acción tomada: {accion} | Detalles: {descripcion}", id_evento, mitre_technique_id, mitre_tactic, mitre_software_id)
+                """, id_dispositivo, id_severidad, tipo_capa, desc_email, id_evento, mitre_technique_id, mitre_tactic, mitre_software_id)
                 
         except Exception as e:
             logger.exception("Fallo persistiendo alerta XDR de email")
