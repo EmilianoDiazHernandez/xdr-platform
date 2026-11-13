@@ -38,6 +38,10 @@ export interface EstadoServicio {
   activo:               boolean;
   desconocido?:         boolean; // el servicio no respondió y no se puede afirmar su estado
   ultima_verificacion:  string;
+  latencia_ms?:         number;
+  detalle?:             string;
+  endpoint?:            string;
+  puerto?:              number;
 }
 
 export type EstadoReporte = "listo" | "generando" | "exito" | "error";

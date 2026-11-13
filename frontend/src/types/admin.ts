@@ -30,7 +30,7 @@ export interface CambiosUsuario {
 /* ─── CU-17 / RF38: logs del sistema ─── */
 
 export type NivelLog = "INFO" | "WARNING" | "ERROR";
-export type ComponenteLog = "BD" | "API" | "Servidor web";
+export type ComponenteLog = "BD" | "API" | "Servidor web" | "Autenticación";
 
 export interface EntradaLog {
   id:         string;

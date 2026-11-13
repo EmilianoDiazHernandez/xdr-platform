@@ -77,6 +77,30 @@ services:
       - "3000:3000"
     volumes:
       - ./frontend/src:/app/src
+    environment:
+      - VITE_AUTH_MODE=api
+      - VITE_AUTH_BASE_URL=http://localhost:8003/api/v1
+    networks:
+      - xdr-network
+
+  # Microservicio de Autenticación, RBAC y Auditoría (Independiente)
+  api-auth:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: xdr-api-auth
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./services/auth-service:/app
+    environment:
+      - AUTH_DB_HOST=auth-db
+      - AUTH_DB_PORT=5432
+      - AUTH_DB_USER=auth_user
+      - AUTH_DB_PASSWORD=auth_password
+      - AUTH_DB_NAME=auth_db
+    depends_on:
+      - auth-db
     networks:
       - xdr-network
 
@@ -106,17 +130,17 @@ services:
       - xdr-network
 
   # Bases de Datos
-  # auth-db:
-  #   build: ./database/auth-db
-  #   container_name: xdr-db-auth
-  #   ports:
-  #     - "5433:5432"
-  #   environment:
-  #     POSTGRES_DB: auth_db
-  #     POSTGRES_USER: auth_user
-  #     POSTGRES_PASSWORD: auth_password
-  #   networks:
-  #     - xdr-network
+  auth-db:
+    build: ./database/auth-db
+    container_name: xdr-db-auth
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+    networks:
+      - xdr-network
 
   timescaledb:
     build: ./database/timescaledb

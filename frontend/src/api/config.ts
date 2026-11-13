@@ -4,23 +4,30 @@ import type {
 } from "../types";
 
 export const API_BASE_URL      = import.meta.env.VITE_API_BASE_URL      ?? "http://localhost:8000/api/v1";
+export const AUTH_BASE_URL     = import.meta.env.VITE_AUTH_BASE_URL     ?? "http://localhost:8003/api/v1";
 export const REPORT_BASE_URL   = import.meta.env.VITE_REPORT_BASE_URL   ?? "http://localhost:8001/api/v1";
 export const TOPOLOGY_BASE_URL = import.meta.env.VITE_TOPOLOGY_BASE_URL ?? "http://localhost:8002/api/v1";
 
-// Adaptadores mock (SOLO DESARROLLO) salvo que VITE_AUTH_MODE=api
-export const MODO_MOCK = import.meta.env.VITE_AUTH_MODE !== "api";
+// Por defecto opera en modo API real contra xdr-api-auth + xdr-db-auth
+export const MODO_MOCK = import.meta.env.VITE_AUTH_MODE === "mock";
 
 // /health vive en la raíz de cada servicio, no bajo /api/v1
 const raizDe = (url: string) => url.replace(/\/api\/v1\/?$/, "");
 export const API_ROOT_URL      = raizDe(API_BASE_URL);
+export const AUTH_ROOT_URL     = raizDe(AUTH_BASE_URL);
 export const REPORT_ROOT_URL   = raizDe(REPORT_BASE_URL);
 export const TOPOLOGY_ROOT_URL = raizDe(TOPOLOGY_BASE_URL);
 
 interface EstadoCapa {
-  activa: boolean;
+  activa:             boolean;
+  features?:          number;
+  columnas_struct?:   number;
+  osint_db_size?:     number;
 }
 
 export interface HealthResponse {
+  status?: string;
+  version?: string;
   capas: {
     red:      EstadoCapa;
     endpoint: EstadoCapa;

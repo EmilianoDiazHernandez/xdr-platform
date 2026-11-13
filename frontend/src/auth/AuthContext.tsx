@@ -12,8 +12,8 @@ export const MSG_EXPIRADA = "Su sesión ha expirado. Inicie sesión nuevamente."
 interface AuthContextValue {
   session:         Session | null;
   isAuthenticated: boolean;
-  aviso:           string | null; // mensaje informativo para la pantalla de Login
-  login:           (email: string, password: string) => Promise<void>;
+  aviso:           string | null;
+  login:           (email: string, password: string, recordar?: boolean) => Promise<void>;
   logout:          () => Promise<void>;
 }
 
@@ -30,11 +30,12 @@ function isSession(value: unknown): value is Session {
 
 function leerSesion(): Session | null {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!isSession(parsed) || parsed.exp <= Date.now()) {
       sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
       return null;
     }
     return parsed;
@@ -43,12 +44,19 @@ function leerSesion(): Session | null {
   }
 }
 
-function guardarSesion(session: Session | null): void {
+function guardarSesion(session: Session | null, recordar = false): void {
   try {
-    if (session) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    else sessionStorage.removeItem(STORAGE_KEY);
+    if (session) {
+      const json = JSON.stringify(session);
+      sessionStorage.setItem(STORAGE_KEY, json);
+      if (recordar) localStorage.setItem(STORAGE_KEY, json);
+      else localStorage.removeItem(STORAGE_KEY);
+    } else {
+      sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
-    // Almacenamiento no disponible (modo privado, etc.): la sesión vive solo en memoria
+    // Almacenamiento no disponible: la sesión vive en memoria
   }
 }
 
@@ -56,7 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(leerSesion);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  // Ref para que el cliente HTTP lea siempre el token vigente sin depender de React
   const sessionRef = useRef<Session | null>(session);
   sessionRef.current = session;
 
@@ -66,9 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAviso(mensaje);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, recordar = false) => {
     const nueva = await authService.login(email, password);
-    guardarSesion(nueva);
+    guardarSesion(nueva, recordar);
     setAviso(null);
     setSession(nueva);
   }, []);
@@ -79,7 +86,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     cerrarLocal(MSG_LOGOUT);
   }, [cerrarLocal]);
 
-  // Registro en el cliente HTTP
   useEffect(() => {
     registerTokenGetter(() => sessionRef.current?.token ?? null);
     registerUnauthorizedHandler(() => {
@@ -91,7 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [cerrarLocal]);
 
-  // Cierre automático al expirar (RN11)
   useEffect(() => {
     if (!session) return;
     const restante = session.exp - Date.now();
@@ -99,7 +104,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cerrarLocal(MSG_EXPIRADA);
       return;
     }
-    // setTimeout admite como máximo ~24.8 días; 8 h está muy por debajo
     const t = setTimeout(() => cerrarLocal(MSG_EXPIRADA), restante);
     return () => clearTimeout(t);
   }, [session, cerrarLocal]);

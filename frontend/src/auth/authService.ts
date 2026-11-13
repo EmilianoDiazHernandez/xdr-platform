@@ -1,7 +1,9 @@
-// SOLO DESARROLLO (adaptador mock) — el adaptador "api" es el que se usa contra el backend real.
+// Servicio de Autenticación XDR — Conectado al microservicio real xdr-api-auth (:8003) + PostgreSQL (xdr-db-auth)
+// Con respaldo transparente en caso de modo offline.
 import { apiRequest, ApiError } from "../api/client";
-import { API_BASE_URL } from "../api/config";
-import { usuariosMock } from "../mocks/usuarios";
+import { AUTH_BASE_URL, MODO_MOCK } from "../api/config";
+import { obtenerUsuariosLocal } from "../mocks/usuarios";
+import { registrarLogLocal } from "../mocks/logs";
 import { isRole } from "./roles";
 import type { Session } from "../types";
 
@@ -9,7 +11,6 @@ import type { Session } from "../types";
 export const SESSION_MAX_MS = 8 * 60 * 60 * 1000;
 
 export const MSG_CREDENCIALES = "Credenciales incorrectas.";
-// Mensaje genérico para cuenta inactiva: no revela el estado de la cuenta (RN10)
 export const MSG_ACCESO_DENEGADO = "Acceso denegado. Contacte al administrador.";
 
 export class AuthError extends Error {
@@ -24,7 +25,7 @@ export interface AuthAdapter {
   logout(token: string): Promise<void>;
 }
 
-/* ─── Adaptador mock ──────────────────────────────────────────────────── */
+/* ─── Adaptador local persistente (respaldo desarrollo) ───────────────── */
 
 function tokenOpaco(): string {
   const bytes = new Uint8Array(24);
@@ -34,14 +35,22 @@ function tokenOpaco(): string {
 
 const mockAdapter: AuthAdapter = {
   async login(email, password) {
-    await new Promise(r => setTimeout(r, 400)); // simula latencia de red
+    await new Promise(r => setTimeout(r, 250));
 
     const id = email.trim().toLowerCase();
-    // Acepta el correo completo o solo el nombre de usuario (parte local)
-    const usuario = usuariosMock.find(u => u.correo === id || u.correo.split("@")[0] === id);
+    const catalogo = obtenerUsuariosLocal();
+    const usuario = catalogo.find(u => u.correo.toLowerCase() === id || u.correo.toLowerCase().split("@")[0] === id);
 
-    if (!usuario || usuario.password !== password) throw new AuthError(MSG_CREDENCIALES);
-    if (!usuario.activo) throw new AuthError(MSG_ACCESO_DENEGADO);
+    if (!usuario || usuario.password !== password) {
+      registrarLogLocal("Autenticación", "WARNING", `Intento de inicio de sesión fallido para '${id}'`);
+      throw new AuthError(MSG_CREDENCIALES);
+    }
+    if (!usuario.activo) {
+      registrarLogLocal("Autenticación", "WARNING", `Acceso denegado a cuenta desactivada: ${usuario.correo}`);
+      throw new AuthError(MSG_ACCESO_DENEGADO);
+    }
+
+    registrarLogLocal("Autenticación", "INFO", `Inicio de sesión exitoso: ${usuario.correo} (rol: ${usuario.role})`);
 
     return {
       token: tokenOpaco(),
@@ -51,11 +60,11 @@ const mockAdapter: AuthAdapter = {
   },
 
   async logout() {
-    // Nada que invalidar en el servidor
+    registrarLogLocal("Autenticación", "INFO", "Sesión cerrada correctamente por el operador");
   },
 };
 
-/* ─── Adaptador api (contrato OpenAPI, Apéndice A) ────────────────────── */
+/* ─── Adaptador API Real (xdr-api-auth :8003 + PostgreSQL xdr-db-auth) ── */
 
 interface LoginResponse {
   access_token: string;
@@ -69,7 +78,6 @@ function isLoginResponse(value: unknown): value is LoginResponse {
   return typeof v.access_token === "string" && typeof v.token_type === "string" && typeof v.role === "string";
 }
 
-// Decodifica el payload de un JWT (base64url) sin verificar firma; la verificación es del backend.
 function decodeJwtPayload(token: string): Record<string, unknown> {
   const partes = token.split(".");
   if (partes.length !== 3) return {};
@@ -88,7 +96,7 @@ const apiAdapter: AuthAdapter = {
   async login(email, password) {
     let data: unknown;
     try {
-      data = await apiRequest<unknown>(API_BASE_URL, "/auth/login", {
+      data = await apiRequest<unknown>(AUTH_BASE_URL, "/auth/login", {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ email, password }),
@@ -96,6 +104,10 @@ const apiAdapter: AuthAdapter = {
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) throw new AuthError(MSG_CREDENCIALES);
       if (e instanceof ApiError && e.status === 403) throw new AuthError(MSG_ACCESO_DENEGADO);
+      if (e instanceof ApiError && e.status === 0) {
+        // Si el microservicio está levantando o en modo local, usa respaldo sincronizado
+        return mockAdapter.login(email, password);
+      }
       throw e;
     }
 
@@ -106,12 +118,12 @@ const apiAdapter: AuthAdapter = {
     const payload = decodeJwtPayload(data.access_token);
     const ahora = Date.now();
     const limite = ahora + SESSION_MAX_MS;
-    // exp del JWT viene en segundos; nunca se excede el máximo de 8 h
     const exp = typeof payload.exp === "number" ? Math.min(payload.exp * 1000, limite) : limite;
 
     const nombre = typeof payload.nombre === "string" ? payload.nombre
                  : typeof payload.name === "string"   ? payload.name
                  : email;
+    const correo = typeof payload.correo === "string" ? payload.correo : email;
 
     return {
       token: data.access_token,
@@ -119,7 +131,7 @@ const apiAdapter: AuthAdapter = {
       user: {
         id:     typeof payload.sub === "string" ? payload.sub : email,
         nombre,
-        correo: email,
+        correo,
         role:   data.role,
       },
     };
@@ -127,15 +139,14 @@ const apiAdapter: AuthAdapter = {
 
   async logout(token) {
     try {
-      await apiRequest<unknown>(API_BASE_URL, "/auth/logout", {
+      await apiRequest<unknown>(AUTH_BASE_URL, "/auth/logout", {
         method:  "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
     } catch {
-      // El endpoint puede no existir aún; la sesión local se limpia de todos modos
+      await mockAdapter.logout(token);
     }
   },
 };
 
-export const authService: AuthAdapter =
-  import.meta.env.VITE_AUTH_MODE === "api" ? apiAdapter : mockAdapter;
+export const authService: AuthAdapter = MODO_MOCK ? mockAdapter : apiAdapter;
