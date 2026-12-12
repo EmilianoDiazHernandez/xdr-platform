@@ -19,7 +19,10 @@ class CorrelationService:
         file_hash: str = None,
         mitre_technique_id: str = None,
         mitre_tactic: str = None,
-        mitre_software_id: str = None
+        mitre_software_id: str = None,
+        anomaly_score: float | None = None,
+        decision_score: float | None = None,
+        prob_fusion_global: float | None = None
     ) -> str:
         """
         Encuentra o crea un evento correlacionado contextualmente para un dispositivo.
@@ -28,6 +31,7 @@ class CorrelationService:
         """
         redis = RedisClient.get_client()
         actual_ts = ts_event if ts_event else datetime.now(timezone.utc).isoformat()
+        prob_global_eff = prob_fusion if prob_fusion_global is None else prob_fusion_global
         
         id_evento = None
         
@@ -121,7 +125,9 @@ class CorrelationService:
                 step_order=row['num_steps'] + 1,
                 timestamp=str(actual_ts),
                 vector=layer,
-                anomaly_score=prob_fusion,
+                prob_fusion=prob_fusion,
+                anomaly_score=anomaly_score,
+                decision_score=decision_score,
                 description=desc,
                 dest_ip=dest_ip,
                 file_hash=file_hash,
@@ -136,16 +142,22 @@ class CorrelationService:
                 SET fecha_actualizacion = NOW(),
                     severidad_global = $1,
                     probabilidad_global = 1.0 - ((1.0 - COALESCE(probabilidad_global, 0.0)) * (1.0 - $2::float)),
-                    attack_flow = attack_flow || $3::jsonb
+                    attack_flow = CASE 
+                        WHEN jsonb_array_length(attack_flow) >= 25 
+                        THEN jsonb_path_query_array(attack_flow, '$[last - 23 to last]') || $3::jsonb
+                        ELSE attack_flow || $3::jsonb
+                    END
                 WHERE id_evento_correlacionado = $4
-            """, nueva_severidad, prob_fusion, step.model_dump_json(), final_id)
+            """, nueva_severidad, prob_global_eff, step.model_dump_json(), final_id)
         else:
             # Crear NUEVO incidente abierto independiente (no forzar fusiones arbitrarias)
             step = AttackFlowStep(
                 step_order=1,
                 timestamp=str(actual_ts),
                 vector=layer,
-                anomaly_score=prob_fusion,
+                prob_fusion=prob_fusion,
+                anomaly_score=anomaly_score,
+                decision_score=decision_score,
                 description=desc,
                 dest_ip=dest_ip,
                 file_hash=file_hash,
@@ -158,7 +170,7 @@ class CorrelationService:
                 (id_dispositivo_origen, severidad_global, probabilidad_global, attack_flow)
                 VALUES ($1, $2, $3, jsonb_build_array($4::jsonb))
                 RETURNING id_evento_correlacionado
-            """, id_dispositivo, id_severidad, prob_fusion, step.model_dump_json())
+            """, id_dispositivo, id_severidad, prob_global_eff, step.model_dump_json())
             final_id = str(nuevo_uuid)
 
         # 5. Actualizar claves de contexto en Redis únicamente tras confirmar en PostgreSQL

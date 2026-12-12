@@ -1,3 +1,4 @@
+import os
 import uuid
 import time
 import json
@@ -17,6 +18,61 @@ class PersistenceError(Exception):
     pass
 
 class AlertService:
+    @staticmethod
+    def es_timestamp_confiable(ts: float | None) -> bool:
+        """
+        Determina si el timestamp de captura del sensor es confiable para ventanas operativas en vivo.
+        Rechaza timestamps nulos, <= 0 o en el futuro (> +30s de desviación de reloj).
+        """
+        if ts is None or not isinstance(ts, (int, float)):
+            return False
+        if ts <= 0.0:
+            return False
+        if ts > time.time() + 30.0:
+            return False
+        return True
+
+    @staticmethod
+    async def es_dispositivo_critico(ip: str) -> bool:
+        """Consulta si el dispositivo asociado a la IP está marcado como crítico (con caché Redis de 60s)."""
+        if not ip:
+            return False
+        client = RedisClient.get_client()
+        cache_key = f"device_crit:{ip}"
+        if client:
+            try:
+                cached = await client.get(cache_key)
+                if cached is not None:
+                    val = cached.decode("utf-8") if isinstance(cached, bytes) else str(cached)
+                    return val == "1"
+            except Exception:
+                pass
+
+        pool = Database.get_pool()
+        if not pool:
+            return False
+        try:
+            async with pool.acquire() as conn:
+                es_critico = await conn.fetchval(
+                    """
+                    SELECT d.es_critico
+                    FROM dispositivos d
+                    JOIN dispositivo_ips di ON d.id_dispositivo = di.id_dispositivo
+                    WHERE di.direccion_ip = $1::inet AND di.activa = TRUE
+                    LIMIT 1
+                    """,
+                    ip
+                )
+                result = bool(es_critico)
+                if client:
+                    try:
+                        await client.setex(cache_key, 60, "1" if result else "0")
+                    except Exception:
+                        pass
+                return result
+        except Exception:
+            return False
+
     @staticmethod
     def compute_payload_hash(data: dict) -> str:
         """Calcula el hash SHA-256 canónico del payload omitiendo la llave de idempotencia."""
@@ -51,7 +107,21 @@ class AlertService:
         return dev_id
 
     @staticmethod
-    async def registrar_flujo_y_alerta_db(log: 'ZeekLog', prob_red: float, prob_fusion: float, accion: str, severidad_nombre: str, mitre_technique_id: str = None, mitre_tactic: str = None, escalar_alerta: bool = False, mitre_software_id: str = None) -> dict:
+    async def registrar_flujo_y_alerta_db(
+        log: 'ZeekLog',
+        prob_red: float,
+        prob_fusion: float,
+        accion: str,
+        severidad_nombre: str,
+        mitre_technique_id: str = None,
+        mitre_tactic: str = None,
+        escalar_alerta: bool = False,
+        mitre_software_id: str = None,
+        anomaly_score: float | None = None,
+        decision_score: float | None = None,
+        es_anomalia_nosup: bool = False,
+        prob_fusion_global: float | None = None
+    ) -> dict:
         pool = Database.get_pool()
         if not pool:
             raise PersistenceError("Pool de base de datos no inicializado")
@@ -81,10 +151,23 @@ class AlertService:
                     id_origen = await AlertService.get_or_create_device(conn, log.orig_ip)
                     id_destino = await AlertService.get_or_create_device(conn, log.resp_ip)
                     flujo_id = uuid.uuid4()
-                    ts = log.ts if log.ts > 0 else time.time()
+                    ts_confiable = AlertService.es_timestamp_confiable(getattr(log, 'ts', None))
+                    ts_persistencia = float(log.ts) if ts_confiable else time.time()
+                    if not ts_confiable and getattr(log, 'ts', 0.0) != 0.0:
+                        logger.warning(f"[TIME_SYNC] log.ts={getattr(log, 'ts', None)} no confiable en uid={log.uid}; usando time.time()={ts_persistencia:.3f}")
                     
-                    es_anomalia = prob_fusion >= 0.65
-                    tipo_ataque = "MALWARE" if prob_red > 0.8 else "ANOMALIA" if es_anomalia else "NINGUNA"
+                    # Regla de coexistencia supervisado + no supervisado:
+                    es_anomalia_db = bool(escalar_alerta and (prob_red >= 0.48 or es_anomalia_nosup))
+                    prob_anomalia_db = round(prob_red, 4)
+
+                    if prob_red > 0.8:
+                        tipo_ataque = "MALWARE"
+                    elif prob_fusion >= 0.65:
+                        tipo_ataque = "ANOMALIA"
+                    elif es_anomalia_nosup:
+                        tipo_ataque = "ANOMALIA_NO_SUPERVISADA"
+                    else:
+                        tipo_ataque = "NINGUNA"
 
                     # 3. Insertar Flujo de Red
                     proto_map = {'tcp': 6, 'udp': 17, 'icmp': 1}
@@ -103,12 +186,12 @@ class AlertService:
                         ) VALUES ($1, to_timestamp($2), $3, $4, $5, $6, $7, $8, $9, $10, 
                                   $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)
                         """,
-                        flujo_id, ts, log.uid, id_origen, id_destino, log.orig_ip, log.resp_ip, log.orig_p, log.resp_p, proto_num,
+                        flujo_id, ts_persistencia, log.uid, id_origen, id_destino, log.orig_ip, log.resp_ip, log.orig_p, log.resp_p, proto_num,
                         log.Flow_Duration, log.Flow_Bytes_s, log.Flow_Packets_s, log.Subflow_Fwd_Bytes,
                         log.Subflow_Bwd_Bytes, log.Subflow_Fwd_Packets, log.act_data_pkt_fwd,
                         log.Fwd_Header_Length, log.Bwd_Header_Length, log.Fwd_Packet_Length_Max,
                         log.Bwd_Packet_Length_Max, log.Bwd_Packet_Length_Min, log.Down_Up_Ratio,
-                        log.Average_Packet_Size, es_anomalia, prob_red
+                        log.Average_Packet_Size, es_anomalia_db, prob_anomalia_db
                     )
 
                     # 4. Insertar Alerta si aplica
@@ -118,10 +201,25 @@ class AlertService:
                         id_severidad = severidad if severidad else 2
                         
                         id_evento = await CorrelationService.correlate_and_get_event(
-                            conn, id_origen, id_severidad, "Network", f"Anomalía en tráfico hacia {log.resp_ip}", ts, prob_fusion, dest_ip=log.resp_ip,
-                            mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id
+                            conn, id_origen, id_severidad, "Network", f"Anomalía en tráfico hacia {log.resp_ip}", ts_persistencia, prob_fusion, dest_ip=log.resp_ip,
+                            mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id,
+                            anomaly_score=anomaly_score, decision_score=decision_score, prob_fusion_global=prob_fusion_global
                         )
                         
+                        nosup_desc = f" | NoSup AnomalyScore: {anomaly_score:.4f} (Decision: {decision_score:.4f})" if anomaly_score is not None and decision_score is not None else ""
+                        conn_state = getattr(log, "conn_state", "-") or "-"
+                        orig_bytes = int(getattr(log, "orig_bytes", 0) or 0)
+                        service = getattr(log, "service", "-") or "-"
+                        proto = str(getattr(log, "proto", "tcp") or "tcp").upper()
+                        resp_p = int(getattr(log, "resp_p", 0) or 0)
+                        filename = "payload_stream.bin" if orig_bytes > 0 else "-"
+                        alleged_filetype = "Binary/Network Stream" if orig_bytes > 0 else "-"
+
+                        desc_red = (
+                            f"Anomalía de Red detectada [Prob RED: {prob_red:.4f} | Fusión: {prob_fusion:.4f}]. "
+                            f"Artefactos: Conexión {proto}/{resp_p} (conn_state: {conn_state}, orig_bytes: {orig_bytes}B), Servicio: {service}, Archivos sospechosos (Filename: {filename}, AllegedFiletype: {alleged_filetype}). "
+                            f"Línea de Comandos (Cmdline): N/A (Tráfico de red / Socket L4). Acción: {accion}{nosup_desc}"
+                        )
                         await conn.execute(
                             """
                             INSERT INTO alertas_xdr 
@@ -130,8 +228,8 @@ class AlertService:
                              mitre_technique_id, mitre_tactic, vector_origen, mitre_software_id)
                             VALUES (to_timestamp($1), $2, to_timestamp($3), $4, $5, 1, 'Machine Learning', $6, $7, $8, $9, $10, 'Red', $11)
                             """,
-                            ts, flujo_id, ts, id_origen, id_severidad, tipo_ataque, 
-                            f"Anomalía detectada. Prob RED: {prob_red:.4f}. Fusión: {prob_fusion:.4f}. Acción: {accion}",
+                            ts_persistencia, flujo_id, ts_persistencia, id_origen, id_severidad, tipo_ataque, 
+                            desc_red,
                             id_evento, mitre_technique_id, mitre_tactic, mitre_software_id
                         )
                         
@@ -139,6 +237,9 @@ class AlertService:
                         "uid": log.uid,
                         "prob_red_cruda": round(prob_red, 4),
                         "prob_fusion_xdr": round(prob_fusion, 4),
+                        "es_anomalia_nosup": bool(es_anomalia_nosup),
+                        "anomaly_score_nosup": round(anomaly_score, 6) if anomaly_score is not None else None,
+                        "decision_score_nosup": round(decision_score, 6) if decision_score is not None else None,
                         "accion": accion,
                         "severidad": severidad_nombre,
                         "id_evento_correlacionado": id_evento,
@@ -221,6 +322,28 @@ class AlertService:
                             mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id
                         )
 
+                        proceso_raw = log.proceso or "unknown"
+                        filename = os.path.basename(proceso_raw.replace("\\", "/")) if proceso_raw else "unknown"
+                        ext = filename.split(".")[-1].lower() if "." in filename else ""
+                        filetype_map = {
+                            "exe": "PE/Executable",
+                            "dll": "Dynamic Link Library (DLL)",
+                            "ps1": "PowerShell Script",
+                            "bat": "Batch Script",
+                            "cmd": "Windows Command Shell",
+                            "vbs": "VBScript",
+                            "sh": "Unix Shell Script",
+                        }
+                        alleged_filetype = filetype_map.get(ext, "PE/Executable" if "exe" in filename.lower() else "Script/Binary")
+                        padre_raw = log.proceso_padre or "-"
+                        cmd_raw = log.cmd or "-"
+
+                        desc_edr = (
+                            f"Ejecución sospechosa en endpoint [Host: {log.host} | Prob EDR: {prob_edr:.4f} | Fusión: {prob_fusion:.4f}]. "
+                            f"Artefactos: Archivos sospechosos (Filename: {filename}, AllegedFiletype: {alleged_filetype}), Procesos ejecutados: {proceso_raw}, Proceso padre: {padre_raw}. "
+                            f"Línea de Comandos (Cmdline): {cmd_raw}. Acción: {accion}"
+                        )
+
                         await conn.execute(
                             """
                             INSERT INTO alertas_xdr 
@@ -228,7 +351,7 @@ class AlertService:
                             VALUES (to_timestamp($1), $2, $3, 1, 'Machine Learning', $4, $5, $6, $7, $8, 'Endpoint', $9)
                             """,
                             ts, id_dispositivo, id_severidad, tipo_ataque, 
-                            f"Proceso anómalo: {log.proceso}. CMD: {log.cmd}. Prob EDR: {prob_edr:.4f}. Fusión: {prob_fusion:.4f}. Acción: {accion}",
+                            desc_edr,
                             id_evento, mitre_technique_id, mitre_tactic, mitre_software_id
                         )
                         
@@ -278,11 +401,16 @@ class AlertService:
                     mitre_technique_id=mitre_technique_id, mitre_tactic=mitre_tactic, mitre_software_id=mitre_software_id
                 )
 
+                desc_email = (
+                    f"{descripcion}. "
+                    f"Artefactos: Archivos sospechosos (Filename: adjunto_correo.bin, AllegedFiletype: Email Payload / URL), Servicio: smtp/25. "
+                    f"Línea de Comandos (Cmdline): N/A (Vector Correo / SMTP). Acción: {accion}"
+                )
                 await conn.execute("""
                     INSERT INTO alertas_xdr 
                     (time, id_dispositivo_afectado, id_severidad, id_estado, tipo_deteccion, tipo_ataque, descripcion, id_evento_correlacionado, mitre_technique_id, mitre_tactic, vector_origen, mitre_software_id)
                     VALUES (NOW(), $1, $2, 1, 'Machine Learning', $3, $4, $5, $6, $7, 'Email', $8)
-                """, id_dispositivo, id_severidad, tipo_capa, f"Acción tomada: {accion} | Detalles: {descripcion}", id_evento, mitre_technique_id, mitre_tactic, mitre_software_id)
+                """, id_dispositivo, id_severidad, tipo_capa, desc_email, id_evento, mitre_technique_id, mitre_tactic, mitre_software_id)
                 
         except Exception as e:
             logger.exception("Fallo persistiendo alerta XDR de email")
@@ -295,14 +423,92 @@ class AlertService:
             pipe = client.pipeline()
             # Guardamos la probabilidad para la IP de ORIGEN (el atacante/host monitoreado)
             pipe.setex(f"red:{log.orig_ip}:prob", TTL_RED, prob_red)
-            alerta = json.dumps({"ts": time.time(), "prob": prob_red})
-            pipe.lpush(f"alertas_red:{log.orig_ip}", alerta)
-            pipe.expire(f"alertas_red:{log.orig_ip}", TTL_RED)
+            if prob_red >= 0.48:
+                alerta = json.dumps({"ts": time.time(), "prob": prob_red})
+                pipe.lpush(f"alertas_red:{log.orig_ip}", alerta)
+                pipe.expire(f"alertas_red:{log.orig_ip}", TTL_RED)
             await pipe.execute()
             return True
         except Exception as e:
             logger.error(f"Fallo persistiendo alerta de red en Redis: {e}")
             return False
+
+    @staticmethod
+    async def registrar_anomalia_redis_nosup(
+        log: 'ZeekLog',
+        anomaly_score: float,
+        decision_score: float,
+        es_anomalia: bool,
+        sensor_id: str = "sensor_default"
+    ) -> bool:
+        """
+        Registra las métricas del modelo No Supervisado en Redis en un canal aislado:
+          - Key escalar del último score: `red_nosup:{orig_ip}:score` (TTL = TTL_RED).
+          - Si es_anomalia: Key individual `nosup_event:zeek:{sensor_id}:{uid}` (TTL = TTL_RED)
+            e índice ZSET `anomalias_nosup:{orig_ip}` con miembro `{sensor_id}:{uid}`.
+        """
+        client = RedisClient.get_client()
+        if not client:
+            return False
+        try:
+            now_ingest = time.time()
+            ts_confiable = AlertService.es_timestamp_confiable(getattr(log, 'ts', None))
+            score_zset = float(log.ts) if ts_confiable else now_ingest
+
+            pipe = client.pipeline()
+            pipe.setex(f"red_nosup:{log.orig_ip}:score", TTL_RED, round(anomaly_score, 6))
+
+            if es_anomalia:
+                zset_key = f"anomalias_nosup:{log.orig_ip}"
+                member_id = f"{sensor_id}:{log.uid}"
+                event_key = f"nosup_event:zeek:{member_id}"
+                event_payload = json.dumps({
+                    "uid": log.uid,
+                    "sensor_id": sensor_id,
+                    "orig_p": log.orig_p,
+                    "resp_ip": log.resp_ip,
+                    "resp_p": log.resp_p,
+                    "proto": log.proto,
+                    "anomaly_score": round(anomaly_score, 6),
+                    "decision_score": round(decision_score, 6),
+                    "ts_captura": round(float(log.ts), 3) if getattr(log, 'ts', None) else None,
+                    "ts_ingesta": round(now_ingest, 3)
+                }, sort_keys=True)
+
+                pipe.setex(event_key, TTL_RED, event_payload)
+                pipe.zadd(zset_key, {member_id: score_zset})
+                pipe.zremrangebyscore(zset_key, "-inf", now_ingest - TTL_RED)
+                pipe.zremrangebyrank(zset_key, 0, -51)
+                pipe.expire(zset_key, TTL_RED)
+
+            await pipe.execute()
+            return True
+        except Exception as e:
+            logger.error(f"Fallo persistiendo anomalía no supervisada en Redis: {e}")
+            return False
+
+    @staticmethod
+    async def obtener_anomalias_recientes_redis(orig_ip: str, ventana_segundos: int = 300) -> list[dict]:
+        """Recupera las anomalías no supervisadas de `orig_ip` dentro de los últimos `ventana_segundos`."""
+        client = RedisClient.get_client()
+        if not client:
+            return []
+        try:
+            now = time.time()
+            zset_key = f"anomalias_nosup:{orig_ip}"
+            await client.zremrangebyscore(zset_key, "-inf", now - ventana_segundos)
+            members = await client.zrangebyscore(zset_key, now - ventana_segundos, "+inf")
+            if not members:
+                return []
+            keys = [
+                f"nosup_event:zeek:{m.decode('utf-8') if isinstance(m, bytes) else m}"
+                for m in members
+            ]
+            raw_events = await client.mget(keys)
+            return [json.loads(ev) for ev in raw_events if ev is not None]
+        except Exception as e:
+            logger.error(f"Fallo consultando ZSET anomalias_nosup en Redis: {e}")
+            return []
 
     @staticmethod
     async def registrar_alerta_redis_edr(log, prob_edr, accion):

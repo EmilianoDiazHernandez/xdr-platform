@@ -28,28 +28,49 @@
   <!-- KPIs -->
   <div class="kpis">
     <div class="kpi kpi-total">
-      <div class="kpi-icono">🛡️</div>
+      <div class="kpi-icono">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
       <div>
         <div class="kpi-valor">{{ metricas.total_alertas }}</div>
         <div class="kpi-label">Total alertas</div>
       </div>
     </div>
     <div class="kpi kpi-critica">
-      <div class="kpi-icono">🚨</div>
+      <div class="kpi-icono">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 22 22 22 12 2"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
       <div>
         <div class="kpi-valor">{{ metricas.alertas_criticas }}</div>
         <div class="kpi-label">Alertas críticas (Alta)</div>
       </div>
     </div>
     <div class="kpi kpi-media">
-      <div class="kpi-icono">⚠️</div>
+      <div class="kpi-icono">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
       <div>
         <div class="kpi-valor">{{ metricas.alertas_medias }}</div>
         <div class="kpi-label">Alertas medias</div>
       </div>
     </div>
     <div class="kpi kpi-baja">
-      <div class="kpi-icono">✅</div>
+      <div class="kpi-icono">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
       <div>
         <div class="kpi-valor">{{ metricas.alertas_bajas }}</div>
         <div class="kpi-label">Alertas bajas</div>
@@ -63,25 +84,25 @@
     <table class="tabla">
       <thead>
         <tr>
-          <th style="width:40px">#</th>
-          <th style="width:110px">IP Origen</th>
-          <th style="width:140px">Timestamp</th>
-          <th style="width:80px">Severidad</th>
-          <th>Descripción</th>
+          <th style="width:5%">#</th>
+          <th style="width:14%">IP Origen</th>
+          <th style="width:17%">Timestamp</th>
+          <th style="width:11%">Severidad</th>
+          <th style="width:53%">Descripción</th>
         </tr>
       </thead>
       <tbody>
         {% for a in alertas %}
         <tr class="fila-{{ a.severidad | lower }}">
           <td>{{ a.id_alerta }}</td>
-          <td><code style="font-size:11px; color:#475569;">{{ a.ip_origen }}</code></td>
-          <td style="font-size:11px; color:#64748b;">{{ a.timestamp }}</td>
+          <td><code style="font-size:11px; color:#475569; word-break:break-all;">{{ a.ip_origen }}</code></td>
+          <td style="font-size:11px; color:#64748b; white-space:nowrap;">{{ a.timestamp }}</td>
           <td>
             <span class="badge-sev sev-{{ a.severidad | lower }}">
               {{ a.severidad }}
             </span>
           </td>
-          <td style="color:#334155;">{{ a.descripcion }}</td>
+          <td class="col-desc">{{ a.descripcion }}</td>
         </tr>
         {% endfor %}
       </tbody>
