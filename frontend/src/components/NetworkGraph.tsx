@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { TopologyNode, TopologyEdge, CorrelatedEvent, Alerta } from "../types";
 import { 
   Monitor, Router, Network, Server, Database, Mail, Globe, 
-  Terminal, Cpu, ShieldAlert, ZoomIn, ZoomOut, RotateCcw, Snowflake
+  Terminal, Cpu, ShieldAlert, ZoomIn, ZoomOut, RotateCcw
 } from "lucide-react";
 import { 
   computeSnowflakeLayout, 
@@ -46,15 +46,18 @@ export function NetworkGraph({
     height: 600
   });
 
+  // Dimensiones base del lienzo virtual de topología
+  const BASE_WIDTH = Math.max(2200, (dimensions.width || 800) + 600);
+  const BASE_HEIGHT = Math.max(1600, (dimensions.height || 600) + 500);
+
   // Estado de navegación espacial (Zoom & Pan)
   const [zoom, setZoom] = useState<number>(1);
-  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
-  const panStartRef = useRef<{ mouseX: number; mouseY: number; panX: number; panY: number }>({
+  const panStartRef = useRef<{ mouseX: number; mouseY: number; scrollLeft: number; scrollTop: number }>({
     mouseX: 0,
     mouseY: 0,
-    panX: 0,
-    panY: 0
+    scrollLeft: 0,
+    scrollTop: 0
   });
 
   // Desplazamiento manual personalizado de nodos (arrastrar y soltar)
@@ -66,6 +69,20 @@ export function NetworkGraph({
     initialOffset: { x: number; y: number };
     hasMoved: boolean;
   } | null>(null);
+
+  // Centrado automático en el núcleo de la red
+  const hasCenteredRef = useRef(false);
+
+  const centerScroll = useCallback((targetZoom = zoom) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const cw = el.clientWidth;
+    const ch = el.clientHeight;
+    const totalW = BASE_WIDTH * targetZoom;
+    const totalH = BASE_HEIGHT * targetZoom;
+    el.scrollLeft = Math.max(0, (totalW - cw) / 2);
+    el.scrollTop = Math.max(0, (totalH - ch) / 2);
+  }, [BASE_WIDTH, BASE_HEIGHT, zoom]);
 
   // Observador de cambio de tamaño del contenedor para reajuste adaptativo
   useEffect(() => {
@@ -85,25 +102,74 @@ export function NetworkGraph({
     return () => ro.disconnect();
   }, []);
 
-  // Manejador nativo de rueda de ratón para Zoom suave centrado
+  // Centrar el grafo en la primera carga cuando se tengan dimensiones válidas
+  useEffect(() => {
+    if (!hasCenteredRef.current && dimensions.width > 0 && dimensions.height > 0) {
+      centerScroll(1);
+      hasCenteredRef.current = true;
+    }
+  }, [dimensions, centerScroll]);
+
+  // Manejador focal de zoom que preserva el punto visual
+  const handleZoom = useCallback((newZoom: number) => {
+    const el = containerRef.current;
+    const clamped = Math.max(0.4, Math.min(2.4, Number(newZoom.toFixed(2))));
+    if (!el) {
+      setZoom(clamped);
+      return;
+    }
+    const currentZoom = zoom;
+    if (Math.abs(clamped - currentZoom) < 0.001) return;
+
+    const focusX = el.scrollLeft + el.clientWidth / 2;
+    const focusY = el.scrollTop + el.clientHeight / 2;
+    const scaleRatio = clamped / currentZoom;
+
+    setZoom(clamped);
+
+    requestAnimationFrame(() => {
+      if (containerRef.current) {
+        containerRef.current.scrollLeft = focusX * scaleRatio - containerRef.current.clientWidth / 2;
+        containerRef.current.scrollTop = focusY * scaleRatio - containerRef.current.clientHeight / 2;
+      }
+    });
+  }, [zoom]);
+
+  // Manejador de rueda de ratón: Ctrl+Rueda para Zoom focal; Rueda normal para scroll natural
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
-      setZoom((z) => Math.max(0.4, Math.min(2.4, z * zoomFactor)));
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const zoomDelta = e.deltaY < 0 ? 0.12 : -0.12;
+        setZoom((prevZoom) => {
+          const nextZoom = Math.max(0.4, Math.min(2.4, Number((prevZoom + zoomDelta).toFixed(2))));
+          if (containerRef.current) {
+            const focusX = containerRef.current.scrollLeft + containerRef.current.clientWidth / 2;
+            const focusY = containerRef.current.scrollTop + containerRef.current.clientHeight / 2;
+            const ratio = nextZoom / prevZoom;
+            requestAnimationFrame(() => {
+              if (containerRef.current) {
+                containerRef.current.scrollLeft = focusX * ratio - containerRef.current.clientWidth / 2;
+                containerRef.current.scrollTop = focusY * ratio - containerRef.current.clientHeight / 2;
+              }
+            });
+          }
+          return nextZoom;
+        });
+      }
     };
 
     el.addEventListener("wheel", handleWheel, { passive: false });
     return () => el.removeEventListener("wheel", handleWheel);
   }, []);
 
-  // Cálculo determinista del diseño en Copo de Nieve (Snowflake Topology)
+  // Cálculo determinista del diseño en Copo de Nieve (Snowflake Topology) en el lienzo base
   const snowflakeLayout = useMemo(() => {
-    return computeSnowflakeLayout(nodes, edges, dimensions);
-  }, [nodes, edges, dimensions]);
+    return computeSnowflakeLayout(nodes, edges, { width: BASE_WIDTH, height: BASE_HEIGHT });
+  }, [nodes, edges, BASE_WIDTH, BASE_HEIGHT]);
 
   // Nodos finales combinando la posición matemática del copo de nieve con desplazamientos manuales
   const finalNodes = useMemo(() => {
@@ -171,17 +237,20 @@ export function NetworkGraph({
     }).filter(Boolean) as SnowflakeEdgeLayout[];
   }, [edges, finalNodeMap, snowflakeLayout]);
 
-  // Controladores de arrastre del lienzo (Pan)
+  // Controladores de arrastre del lienzo (Pan sincrónico con las barras de scroll)
   const handleMouseDownCanvas = (e: React.MouseEvent) => {
-    if (e.target !== containerRef.current && (e.target as HTMLElement).tagName !== "svg") {
+    const target = e.target as HTMLElement;
+    if (target.closest(".graph-node-item") || target.closest("button") || target.closest(".graph-control-overlay")) {
       return;
     }
+    const el = containerRef.current;
+    if (!el) return;
     setIsPanning(true);
     panStartRef.current = {
       mouseX: e.clientX,
       mouseY: e.clientY,
-      panX: pan.x,
-      panY: pan.y
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop
     };
   };
 
@@ -210,14 +279,12 @@ export function NetworkGraph({
       return;
     }
 
-    // 2. Desplazamiento del lienzo completo (Pan)
-    if (isPanning) {
+    // 2. Desplazamiento del lienzo completo (Pan vía scrollbars)
+    if (isPanning && containerRef.current) {
       const dx = e.clientX - panStartRef.current.mouseX;
       const dy = e.clientY - panStartRef.current.mouseY;
-      setPan({
-        x: panStartRef.current.panX + dx,
-        y: panStartRef.current.panY + dy
-      });
+      containerRef.current.scrollLeft = panStartRef.current.scrollLeft - dx;
+      containerRef.current.scrollTop = panStartRef.current.scrollTop - dy;
     }
   }, [isPanning, zoom]);
 
@@ -262,8 +329,8 @@ export function NetworkGraph({
   // Restablecer vistas al estado prístino de Copo de Nieve
   const handleResetLayout = () => {
     setZoom(1);
-    setPan({ x: 0, y: 0 });
     setCustomOffsets(new Map());
+    centerScroll(1);
   };
 
   const getNodeDisplayLabel = (node: TopologyNode) => {
@@ -414,6 +481,16 @@ export function NetworkGraph({
     return <Monitor {...props} />;
   };
 
+  const now = new Date().getTime();
+  const ACTIVE_THREAT_WINDOW_MS = 45000; // Ventana de tiempo real (45s) para amenazas activas en el mapa vivo
+
+  const isRecentTimestamp = (ts?: string) => {
+    if (!ts) return true;
+    const parsed = new Date(ts).getTime();
+    if (Number.isNaN(parsed)) return true;
+    return (now - parsed) <= ACTIVE_THREAT_WINDOW_MS;
+  };
+
   const getEdgeThreatConfig = (
     edge: TopologyEdge,
     sourceNode?: TopologyNode,
@@ -426,19 +503,25 @@ export function NetworkGraph({
 
     let maxSeverityScore = 0; // 0 = sin alerta (azul), 1 = baja (verde), 2 = media (amarillo), 3 = alta (rojo), 4 = crítica (rojo)
 
-    // 1. Verificar eventos correlacionados activos (Attack Flows)
+    // 1. Verificar eventos correlacionados activos en la ventana de tiempo real (Attack Flows)
     for (const ev of events) {
       if (ev.status && ev.status.toLowerCase() !== "abierto") continue;
+      if (!isRecentTimestamp(ev.last_update || ev.start_time)) continue;
+
       const evTarget = (ev.target_node || "").toLowerCase();
       const isSourceMatch = evTarget === sId || (sIp && evTarget === sIp);
       const isTargetMatch = evTarget === tId || (tIp && evTarget === tIp);
 
       if (isSourceMatch || isTargetMatch) {
         let flowMatches = false;
+        let hasNetworkDest = false;
         if (ev.attack_flow && Array.isArray(ev.attack_flow) && ev.attack_flow.length > 0) {
           for (const step of ev.attack_flow) {
             const destIp = (step.dest_ip || "").replace(/\/.*$/, "").trim().toLowerCase();
-            if (destIp && (destIp === tIp || destIp === sIp)) {
+            if (destIp && destIp !== evTarget) {
+              hasNetworkDest = true;
+            }
+            if (destIp && ((isSourceMatch && destIp === tIp) || (isTargetMatch && destIp === sIp))) {
               flowMatches = true;
               const stepSev = Number(step.severidad) || 1;
               if (stepSev > maxSeverityScore) maxSeverityScore = stepSev;
@@ -446,16 +529,18 @@ export function NetworkGraph({
           }
         }
 
-        if (flowMatches || isSourceMatch) {
+        if (flowMatches || (!hasNetworkDest && (isSourceMatch || isTargetMatch))) {
           const evSev = Number(ev.severity) || 1;
           if (evSev > maxSeverityScore) maxSeverityScore = evSev;
         }
       }
     }
 
-    // 2. Verificar alertas directas en los extremos
+    // 2. Verificar alertas directas recientes en los extremos
     for (const alt of alerts) {
       if (alt.disposicion === "Falso positivo" || alt.estado === "Resuelta") continue;
+      if (!isRecentTimestamp(alt.timestamp)) continue;
+
       const aIp = (alt.ip_origen || "").replace(/\/.*$/, "").trim().toLowerCase();
       if (aIp && (aIp === sIp || aIp === tIp)) {
         const sevStr = (alt.severidad || "").toLowerCase();
@@ -469,10 +554,7 @@ export function NetworkGraph({
       }
     }
 
-    // 3. Si alguno de los nodos extremos está marcado como crítico
-    if (sourceNode?.critical || targetNode?.critical) {
-      if (maxSeverityScore < 3) maxSeverityScore = 3;
-    }
+    // 3. La severidad final refleja fielmente las alertas e incidentes activos (DecisionEngine ya pondera activos críticos)
 
     // 4. Mapeo a los colores requeridos:
     if (maxSeverityScore === 0) {
@@ -518,45 +600,57 @@ export function NetworkGraph({
     };
   };
 
-  const now = new Date().getTime();
   const { centerX, centerY } = snowflakeLayout.bounds;
+  const contentWidth = Math.round(BASE_WIDTH * zoom);
+  const contentHeight = Math.round(BASE_HEIGHT * zoom);
 
   return (
     <div 
-      ref={containerRef}
-      onMouseDown={handleMouseDownCanvas}
-      style={{ 
-        width: "100%", 
-        height: "100%", 
-        backgroundColor: "#090d16", 
-        backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
-        backgroundSize: "24px 24px",
-        borderRadius: "12px", 
-        border: "1px solid var(--border)",
-        position: "relative",
-        overflow: "hidden",
-        cursor: isPanning ? "grabbing" : "grab",
+      className="relative w-full h-full overflow-hidden rounded-xl border border-slate-800"
+      style={{
+        backgroundColor: "#090d16",
         userSelect: "none"
       }}
     >
-      {/* Contenedor Transformable (Soporta Pan y Zoom centrados) */}
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-          transformOrigin: `${centerX}px ${centerY}px`,
-          transition: isPanning ? "none" : "transform 0.08s ease-out"
+      {/* 1. Contenedor Desplazable con barras horizontal y vertical */}
+      <div 
+        ref={containerRef}
+        onMouseDown={handleMouseDownCanvas}
+        className="w-full h-full overflow-x-auto overflow-y-auto custom-scrollbar"
+        style={{ 
+          backgroundColor: "#090d16", 
+          backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          cursor: isPanning ? "grabbing" : "grab"
         }}
       >
-        <svg 
-          width="100%" 
-          height="100%" 
-          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+        {/* Espacio virtual dimensionado para scroll horizontal y vertical proporcional al zoom */}
+        <div
+          style={{
+            width: `${contentWidth}px`,
+            height: `${contentHeight}px`,
+            position: "relative",
+            flexShrink: 0
+          }}
         >
+          {/* Capa de contenido escalada por zoom desde la esquina superior izquierda (0, 0) */}
+          <div
+            style={{
+              width: `${BASE_WIDTH}px`,
+              height: `${BASE_HEIGHT}px`,
+              position: "absolute",
+              top: 0,
+              left: 0,
+              transform: `scale(${zoom})`,
+              transformOrigin: "0 0",
+              transition: isPanning ? "none" : "transform 0.08s ease-out"
+            }}
+          >
+            <svg 
+              width={BASE_WIDTH} 
+              height={BASE_HEIGHT} 
+              style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+            >
           <defs>
             {/* Gradiente sutil para los ejes del Copo de Nieve */}
             <radialGradient id="snowflakeGlow" cx="50%" cy="50%" r="50%">
@@ -671,10 +765,48 @@ export function NetworkGraph({
         {finalNodes.map((node) => {
           const isSelected = node.id === selectedNodeId;
           const isCore = node.isCenter;
+          const nIp = (node.ip || "").replace(/\/.*$/, "").trim().toLowerCase();
+          const nId = (node.id || "").toLowerCase();
+
+          let nodeThreatScore = 0;
+          for (const ev of events) {
+            if (ev.status && ev.status.toLowerCase() !== "abierto") continue;
+            if (!isRecentTimestamp(ev.last_update || ev.start_time)) continue;
+            const evTarget = (ev.target_node || "").toLowerCase();
+            if (evTarget === nId || (nIp && evTarget === nIp)) {
+              const s = Number(ev.severity) || 1;
+              if (s > nodeThreatScore) nodeThreatScore = s;
+            }
+          }
+          for (const alt of alerts) {
+            if (alt.disposicion === "Falso positivo" || alt.estado === "Resuelta") continue;
+            if (!isRecentTimestamp(alt.timestamp)) continue;
+            const aIp = (alt.ip_origen || "").replace(/\/.*$/, "").trim().toLowerCase();
+            if (aIp && nIp && aIp === nIp) {
+              const sevStr = (alt.severidad || "").toLowerCase();
+              let num = 0;
+              if (sevStr.includes("crít") || sevStr.includes("crit")) num = 4;
+              else if (sevStr.includes("alt")) num = 3;
+              else if (sevStr.includes("med")) num = 2;
+              else if (sevStr.includes("baj")) num = 1;
+              if (num > nodeThreatScore) nodeThreatScore = num;
+            }
+          }
+
+          const hasActiveHighThreat = nodeThreatScore >= 3;
+          const nodeAlertColor =
+            nodeThreatScore >= 3
+              ? "#ef4444"
+              : nodeThreatScore === 2
+                ? "#eab308"
+                : nodeThreatScore === 1
+                  ? "#22c55e"
+                  : null;
 
           return (
             <div
               key={node.id}
+              className="graph-node-item"
               onMouseDown={(e) => handleNodeMouseDown(e, node)}
               onClick={(e) => handleNodeClick(e, node)}
               style={{
@@ -703,8 +835,8 @@ export function NetworkGraph({
                       ? "#1e1b4b" 
                       : "var(--bg3)",
                   border: `2px solid ${
-                    node.critical 
-                      ? "#ef4444" 
+                    nodeAlertColor
+                      ? nodeAlertColor
                       : isSelected 
                         ? "#c4b5fd" 
                         : isCore 
@@ -724,9 +856,9 @@ export function NetworkGraph({
               >
                 {getNodeIcon(
                   node, 
-                  isSelected ? "#fff" : node.critical ? "#ef4444" : isCore ? "#a5b4fc" : "#3b82f6"
+                  isSelected ? "#fff" : nodeAlertColor ? nodeAlertColor : isCore ? "#a5b4fc" : "#3b82f6"
                 )}
-                {node.critical && (
+                {hasActiveHighThreat && (
                   <div style={{ position: "absolute", top: -2, right: -2, background: "#ef4444", borderRadius: "50%", padding: "2px" }}>
                     <ShieldAlert size={8} color="#fff" />
                   </div>
@@ -752,10 +884,13 @@ export function NetworkGraph({
             </div>
           );
         })}
+          </div>
+        </div>
       </div>
 
-      {/* 4. Barra Flotante de Controles de Navegación (Zoom & Reset) */}
+      {/* 2. Barra Flotante de Controles de Navegación (Zoom & Reset) fija en el viewport */}
       <div 
+        className="graph-control-overlay"
         style={{
           position: "absolute",
           top: "12px",
@@ -773,7 +908,7 @@ export function NetworkGraph({
       >
         <button
           type="button"
-          onClick={() => setZoom(z => Math.min(2.4, z + 0.15))}
+          onClick={() => handleZoom(zoom + 0.15)}
           className="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors"
           title="Acercar (Zoom In)"
         >
@@ -786,7 +921,7 @@ export function NetworkGraph({
 
         <button
           type="button"
-          onClick={() => setZoom(z => Math.max(0.4, z - 0.15))}
+          onClick={() => handleZoom(zoom - 0.15)}
           className="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors"
           title="Alejar (Zoom Out)"
         >
@@ -806,31 +941,9 @@ export function NetworkGraph({
         </button>
       </div>
 
-      {/* 5. Insignia descriptiva de distribución (Top-Left) */}
+      {/* 3. Leyenda flotante de Tráfico y Amenazas (Bottom-Left) fija en el viewport */}
       <div 
-        style={{
-          position: "absolute",
-          top: "12px",
-          left: "12px",
-          background: "rgba(15, 10, 26, 0.85)",
-          border: "1px solid var(--border)",
-          padding: "4px 8px",
-          borderRadius: "6px",
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          zIndex: 30,
-          pointerEvents: "none"
-        }}
-      >
-        <Snowflake size={13} className="text-indigo-400" />
-        <span className="text-[10px] font-mono text-slate-300 font-medium">
-          Topología en Copo de Nieve · Cero Intersecciones
-        </span>
-      </div>
-
-      {/* 6. Leyenda flotante de Tráfico y Amenazas (Bottom-Left) */}
-      <div 
+        className="graph-control-overlay"
         style={{
           position: "absolute",
           bottom: "12px",
@@ -862,9 +975,9 @@ export function NetworkGraph({
           <div style={{ width: "12px", height: "3px", background: "#ef4444", borderRadius: "2px" }} />
           <span style={{ fontSize: "9px", color: "var(--txt2)", fontWeight: 700 }}>Amenaza - Severidad Alta / Crítica</span>
         </div>
-        <div className="pt-1 mt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] text-slate-400 font-mono">
-          <span>Arrastre: Pan / Nodos</span>
-          <span>Rueda: Zoom</span>
+        <div className="pt-1 mt-1 border-t border-slate-800/80 flex items-center justify-between gap-4 text-[9px] text-slate-400 font-mono">
+          <span>Barras / Arrastre: Desplazar</span>
+          <span>Ctrl+Rueda / Botones: Zoom</span>
         </div>
       </div>
     </div>

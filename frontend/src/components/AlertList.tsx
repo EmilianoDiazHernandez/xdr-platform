@@ -1,5 +1,6 @@
-import { Alerta } from "../types";
+import { Alerta, PageId } from "../types";
 import { getSeverityStyle } from "../lib/design-tokens";
+import { formatHora } from "../lib/format";
 import { Bell, ArrowUpRight, ShieldAlert } from "lucide-react";
 
 function ordenar(alertas: Alerta[]): Alerta[] {
@@ -17,7 +18,7 @@ export function AlertList({
   onNavegar,
 }: {
   alertas: Alerta[];
-  onNavegar?: (pagina: string, param?: string) => void;
+  onNavegar?: (pagina: PageId, param?: string) => void;
 }) {
   const ordenadas = ordenar(alertas);
 
@@ -86,7 +87,7 @@ export function AlertList({
                     <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-slate-400">
                       <span className="text-sky-400 font-semibold">{a.ip_origen || "N/A"}</span>
                       <span>·</span>
-                      <span>{a.timestamp.includes(" ") ? a.timestamp.split(" ")[1] : a.timestamp}</span>
+                      <span>{formatHora(a.timestamp)}</span>
                       {a.mitre_technique_id && (
                         <>
                           <span>·</span>

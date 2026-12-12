@@ -1,48 +1,19 @@
+import { useState } from "react";
 import {
-  LayoutDashboard,
-  Network,
-  Bell,
-  FileText,
-  Settings,
-  CalendarDays,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
+  LogOut,
   X,
 } from "lucide-react";
-
-const MENU = [
-  {
-    section: "Supervisión",
-    items: [
-      { id: "inicio",    label: "Inicio",          Icon: LayoutDashboard },
-      { id: "topologia", label: "Topología Red",   Icon: Network },
-    ],
-  },
-  {
-    section: "Detección & Análisis",
-    items: [
-      { id: "alertas", label: "Alertas",              Icon: Bell },
-      { id: "eventos", label: "Incidentes Correlacionados", Icon: CalendarDays },
-    ],
-  },
-  {
-    section: "Inteligencia",
-    items: [
-      { id: "reportes", label: "Reportes Forenses", Icon: FileText },
-    ],
-  },
-  {
-    section: "Sistema",
-    items: [
-      { id: "configuracion", label: "Configuración", Icon: Settings },
-    ],
-  },
-];
+import { useAuth } from "../auth/AuthContext";
+import { MENU_BY_ROLE } from "../auth/permissions";
+import { ROLE_LABEL } from "../auth/roles";
+import type { PageId } from "../types";
 
 interface SidebarProps {
-  activo: string;
-  onNavegar: (id: string) => void;
+  activo: PageId;
+  onNavegar: (id: PageId) => void;
   abiertoMobile?: boolean;
   onCerrarMobile?: () => void;
   colapsadoDesktop?: boolean;
@@ -57,7 +28,17 @@ export function Sidebar({
   colapsadoDesktop = false,
   onToggleColapsoDesktop,
 }: SidebarProps) {
-  const handleItemClick = (id: string) => {
+  const { session, logout } = useAuth();
+  const [cerrando, setCerrando] = useState(false);
+  const menu = session ? MENU_BY_ROLE[session.user.role] : [];
+
+  const handleLogout = async () => {
+    if (cerrando) return;
+    setCerrando(true);
+    await logout();
+  };
+
+  const handleItemClick = (id: PageId) => {
     onNavegar(id);
     if (onCerrarMobile) {
       onCerrarMobile();
@@ -95,7 +76,7 @@ export function Sidebar({
                 <span className="text-xs font-bold text-slate-100 tracking-tight leading-none">
                   XDR Platform
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium tracking-wide mt-1">
+                <span className="text-[10px] text-slate-400 font-medium tracking-wide mt-1 truncate">
                   SOC Console
                 </span>
               </div>
@@ -112,9 +93,9 @@ export function Sidebar({
           </button>
         </div>
 
-        {/* Lista de Navegación por Secciones */}
+        {/* Lista de Navegación por Secciones (según el rol de la sesión) */}
         <nav className="flex-1 overflow-y-auto px-2 py-4 custom-scrollbar space-y-4">
-          {MENU.map(({ section, items }) => (
+          {menu.map(({ section, items }) => (
             <div key={section} className="space-y-1">
               {!colapsadoDesktop ? (
                 <p className="px-3 py-1 text-[10px] font-semibold tracking-wider uppercase text-slate-500">
@@ -153,8 +134,38 @@ export function Sidebar({
           ))}
         </nav>
 
-        {/* Pie del Sidebar y Toggle de Colapso */}
+        {/* Pie del Sidebar: usuario de la sesión, cerrar sesión y toggle de colapso */}
         <div className="p-3 border-t border-slate-800/80 flex flex-col gap-2 flex-shrink-0 bg-slate-900/60">
+          {session && (
+            <div
+              className={`flex items-center ${
+                colapsadoDesktop ? "flex-col gap-2" : "gap-2.5"
+              } px-1 pb-2 border-b border-slate-800/80`}
+            >
+              <div
+                className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 flex-shrink-0"
+                title={colapsadoDesktop ? `${session.user.nombre} · ${ROLE_LABEL[session.user.role]}` : undefined}
+              >
+                {session.user.nombre.charAt(0).toUpperCase()}
+              </div>
+              {!colapsadoDesktop && (
+                <div className="flex flex-col min-w-0 flex-1 leading-tight">
+                  <span className="text-xs font-semibold text-slate-100 truncate">{session.user.nombre}</span>
+                  <span className="text-[10px] font-medium text-slate-400 truncate">{ROLE_LABEL[session.user.role]}</span>
+                </div>
+              )}
+              <button
+                onClick={handleLogout}
+                disabled={cerrando}
+                className="flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-red-400 hover:bg-slate-800 border border-slate-800 transition-colors disabled:opacity-50 flex-shrink-0"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+              >
+                <LogOut size={14} />
+              </button>
+            </div>
+          )}
+
           {onToggleColapsoDesktop && (
             <button
               onClick={onToggleColapsoDesktop}

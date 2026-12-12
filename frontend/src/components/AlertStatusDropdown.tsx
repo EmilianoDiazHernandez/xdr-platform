@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { EstadoAlerta, DisposicionAlerta } from "../types";
-import { ChevronDown, Check, Clock, ArrowUpCircle, CheckCircle2, ShieldAlert } from "lucide-react";
+import { ChevronDown, Check, Clock, ArrowUpCircle, CheckCircle2, ShieldAlert, type LucideIcon } from "lucide-react";
 
 interface AlertStatusDropdownProps {
   estado?: EstadoAlerta;
@@ -9,7 +9,7 @@ interface AlertStatusDropdownProps {
   disabled?: boolean;
 }
 
-const OPCIONES_ESTADO: { estado: EstadoAlerta; label: string; icon: any; dotColor: string }[] = [
+const OPCIONES_ESTADO: { estado: EstadoAlerta; label: string; icon: LucideIcon; dotColor: string }[] = [
   { estado: "Nueva/Abierta", label: "Nueva / Abierta", icon: ShieldAlert, dotColor: "bg-sky-400" },
   { estado: "En investigación/Pendiente", label: "En investigación / Pendiente", icon: Clock, dotColor: "bg-amber-400" },
   { estado: "Escalada", label: "Escalada", icon: ArrowUpCircle, dotColor: "bg-purple-400" },

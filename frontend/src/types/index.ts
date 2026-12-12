@@ -1,4 +1,8 @@
-export type NivelSeveridad = "Alta" | "Media" | "Baja";
+export * from "./auth";
+export * from "./anomaly";
+export * from "./admin";
+
+export type NivelSeveridad = "Crítica" | "Alta" | "Media" | "Baja";
 
 export type EstadoAlerta =
   | "Nueva/Abierta"
@@ -14,6 +18,8 @@ export type DisposicionAlerta =
 export interface Alerta {
   id:          number | string;
   ip_origen:   string;
+  ip_destino?: string;
+  protocolo?:  string;
   timestamp:   string;
   severidad:   NivelSeveridad;
   descripcion: string;
@@ -30,7 +36,12 @@ export interface Alerta {
 export interface EstadoServicio {
   nombre:               string;
   activo:               boolean;
+  desconocido?:         boolean; // el servicio no respondió y no se puede afirmar su estado
   ultima_verificacion:  string;
+  latencia_ms?:         number;
+  detalle?:             string;
+  endpoint?:            string;
+  puerto?:              number;
 }
 
 export type EstadoReporte = "listo" | "generando" | "exito" | "error";
@@ -99,6 +110,26 @@ export interface TimelineItem {
   ip_origen?: string | null;
   ip_destino?: string | null;
   file_hash?: string | null;
+}
+
+// Mismo shape que KillChainStepResponse del backend
+export interface KillChainStep {
+  id_alerta?:          number | null;
+  timestamp:           string;
+  vector:              string;
+  severidad:           string;
+  mitre_tactic?:       string | null;
+  mitre_technique_id?: string | null;
+  descripcion:         string;
+}
+
+// Alerta cruda de un activo (GET /topology/node_alerts/{id})
+export interface NodeAlert {
+  tipo_deteccion?: string;
+  tipo_ataque?:    string;
+  id_severidad?:   number | string;
+  descripcion?:    string;
+  time:            string;
 }
 
 export interface IncidentTimeline {

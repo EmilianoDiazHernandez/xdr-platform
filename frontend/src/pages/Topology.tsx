@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
-import { fetchTopology, fetchEvents, fetchIncidentTimeline, fetchAlertas } from "../api/config";
-import { TopologyData, TopologyNode, CorrelatedEvent, Alerta } from "../types";
+import { fetchTopology, fetchEvents, fetchKillChain, fetchAlertas } from "../api/config";
+import { AttackFlowStep, TopologyData, TopologyNode, CorrelatedEvent, Alerta, KillChainStep } from "../types";
 import { NetworkGraph } from "../components/NetworkGraph";
 import { CyberKillChainTimeline } from "../components/CyberKillChainTimeline";
 import { ShieldAlert, X, Server, Network, Activity, ShieldCheck } from "lucide-react";
+
+// Respaldo: pasos del attack_flow local con la forma de KillChainStep
+function desdeAttackFlow(pasos: AttackFlowStep[] = []): KillChainStep[] {
+  return pasos.map(p => ({
+    timestamp:          p.timestamp ?? "",
+    vector:             p.vector || p.layer || "",
+    severidad:          p.severidad !== undefined ? String(p.severidad) : "",
+    mitre_tactic:       p.mitre_tactic,
+    mitre_technique_id: p.mitre_technique_id,
+    descripcion:        p.description ?? "",
+  }));
+}
 
 export function Topology({ nodoInicial }: { nodoInicial?: string | null } = {}) {
   const [data, setData] = useState<TopologyData | null>(null);
@@ -14,7 +26,7 @@ export function Topology({ nodoInicial }: { nodoInicial?: string | null } = {}) 
   const [allAlerts, setAllAlerts] = useState<Alerta[]>([]);
 
   // Estado para la Trazabilidad Táctica (Cyber Kill Chain)
-  const [killChainTimeline, setKillChainTimeline] = useState<any[]>([]);
+  const [killChainTimeline, setKillChainTimeline] = useState<KillChainStep[]>([]);
   const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [activeEvent, setActiveEvent] = useState<CorrelatedEvent | null>(null);
 
@@ -52,15 +64,14 @@ export function Topology({ nodoInicial }: { nodoInicial?: string | null } = {}) 
           if (matching) {
             setActiveEvent(matching);
             setLoadingTimeline(true);
-            fetchIncidentTimeline(matching.id)
-              .then((res: any) => {
-                const list = Array.isArray(res) ? res : (res?.timeline || matching.attack_flow || []);
-                setKillChainTimeline(list);
+            fetchKillChain(matching.id)
+              .then((pasos) => {
+                setKillChainTimeline(pasos.length > 0 ? pasos : desdeAttackFlow(matching.attack_flow));
                 setLoadingTimeline(false);
               })
               .catch((err) => {
                 console.warn("[TOPOLOGY] Error timeline incidente:", err);
-                setKillChainTimeline(matching.attack_flow || []);
+                setKillChainTimeline(desdeAttackFlow(matching.attack_flow));
                 setLoadingTimeline(false);
               });
           } else {
