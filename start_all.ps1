@@ -1,4 +1,4 @@
-# ==========================================================
+﻿# ==========================================================
 # start_all.ps1 - Orquestador Global XDR + Cyber Range
 # ==========================================================
 param(
@@ -6,13 +6,16 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
+# Asegurar que siempre corra desde el directorio raíz de xdr-platform
+Set-Location $PSScriptRoot
+
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "   Iniciando Plataforma XDR y Cyber Range Completo        " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 # 1. Iniciar Plataforma XDR (Backend, Frontend, TimescaleDB, Redis)
 Write-Host "`n[1/3] Levantando Plataforma XDR (SOC / Backend / Frontend)..." -ForegroundColor Yellow
-docker compose up -d
+docker compose up -d --build
 
 Write-Host "Esperando inicializacion de la API XDR (http://localhost:8000/health)..." -ForegroundColor Gray
 $retries = 30
@@ -42,7 +45,7 @@ if ($Clean) {
 
 # 2. Iniciar Red Corporativa Emulada y Pipeline de Ingesta
 Write-Host "`n[2/3] Levantando Cyber Range (Red Corporativa Emulada + Zeek)..." -ForegroundColor Yellow
-docker compose -f .\emulation\topologias\red-corporativa-base\docker-compose.yml up -d
+docker compose -f .\emulation\topologias\red-corporativa-base\docker-compose.yml up -d --build
 
 # 3. Resumen de Acceso
 Write-Host "`n==========================================================" -ForegroundColor Green

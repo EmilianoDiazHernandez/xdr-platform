@@ -17,123 +17,11 @@
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="text-left">
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-cyan-400 tracking-tight flex items-center gap-2">
-                        <span>Panel de Control de Simulación (C2)</span>
+                        <span>Panel de Control de Simulación</span>
                     </h1>
-                    <p class="text-slate-400 text-sm mt-1">
-                        Orquestador de telemetría y escenarios en vivo. Visualiza los flujos en el 
-                        <a href="http://localhost:3000" target="_blank" class="text-indigo-400 font-semibold underline hover:text-indigo-300">
-                            Mapa de Topología del SOC (Puerto 3000)
-                        </a>.
-                    </p>
-                </div>
-                <div class="flex-shrink-0 flex items-center gap-2 bg-slate-950 px-3.5 py-2 rounded-lg border border-slate-800">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs font-mono font-bold text-slate-300">
-                        {% if is_15_nodes %}
-                            Topología: 15 Dispositivos (Core / Acceso)
-                        {% else %}
-                            Topología: Base (6 Nodos)
-                        {% endif %}
-                    </span>
                 </div>
             </div>
         </header>
-
-        {% if is_15_nodes %}
-        <!-- Contenedor de Arquitectura Jerárquica: Red Corporativa de 15 Dispositivos -->
-        <div class="bg-slate-900/95 border border-indigo-500/40 rounded-xl p-5 shadow-2xl relative overflow-hidden">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-300">
-                        Contenedor de Arquitectura: Red Corporativa de 15 Dispositivos (Core, Distribución y Acceso)
-                    </h3>
-                </div>
-                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
-                    15 CONTENEDORES ACTIVOS
-                </span>
-            </div>
-
-            <!-- Mapeo Estructurado de los 15 Dispositivos -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-                <!-- 1. Routers L3 & WAN -->
-                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
-                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">2 Routers L3 (WAN / GW)</span>
-                    <div class="text-slate-300">
-                        <strong class="text-slate-100">xdr-legit-router</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">185.15.2.1 / 172.16.0.1 / 10.20.30.1</div>
-                        <span class="text-[10px] text-emerald-400 font-semibold block">Gateway L3 + Zeek NIDS</span>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-router-isp</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">185.15.2.3 (WAN Border)</div>
-                    </div>
-                </div>
-
-                <!-- 2. Switches Gestionados -->
-                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
-                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">3 Switches L2/L3</span>
-                    <div class="text-slate-300">
-                        <strong class="text-slate-100">xdr-legit-sw-dmz</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.2 (SW-DMZ)</div>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-sw-core</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.2 (SW-Core LAN)</div>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-sw-access</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.3 (SW-Acceso PCs)</div>
-                    </div>
-                </div>
-
-                <!-- 3. Servidores DMZ -->
-                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
-                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">3 Servidores DMZ</span>
-                    <div class="text-slate-300">
-                        <strong class="text-slate-100">xdr-legit-web-intranet</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.10:80 (Portal Web)</div>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-web-erp</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.11:80 (ERP Corp)</div>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-mail</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">172.16.0.20:25 (SMTP Mail)</div>
-                    </div>
-                </div>
-
-                <!-- 4. Bases de Datos LAN -->
-                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
-                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">2 Bases de Datos LAN</span>
-                    <div class="text-slate-300">
-                        <strong class="text-slate-100">xdr-legit-db-prod</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.50:5432 (Postgres)</div>
-                        <span class="text-[10px] text-slate-500 block">DB Operaciones y ERP</span>
-                    </div>
-                    <div class="text-slate-300 border-t border-slate-800/80 pt-1">
-                        <strong class="text-slate-100">xdr-legit-db-analytics</strong>
-                        <div class="text-[10px] text-slate-400 font-mono">10.20.30.51:5432 (Analytics)</div>
-                        <span class="text-[10px] text-slate-500 block">Data Warehouse / BI</span>
-                    </div>
-                </div>
-
-                <!-- 5. Workstations LAN + Partner -->
-                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
-                    <span class="text-indigo-400 block text-[10px] uppercase font-bold">4 PCs LAN + 1 Partner WAN</span>
-                    <div class="text-[10px] text-slate-300 font-mono space-y-0.5">
-                        <div>• PC-VENTAS: <span class="text-cyan-300 font-semibold">10.20.30.101</span></div>
-                        <div>• PC-FINANZAS: <span class="text-cyan-300 font-semibold">10.20.30.103</span></div>
-                        <div>• PC-RRHH: <span class="text-cyan-300 font-semibold">10.20.30.104</span></div>
-                        <div>• PC-TI: <span class="text-cyan-300 font-semibold">10.20.30.105</span></div>
-                        <div class="text-slate-400 border-t border-slate-800 pt-0.5">• PARTNER-EXT: <span class="text-indigo-300">185.15.2.2</span></div>
-                    </div>
-                    <span class="text-[10px] text-purple-300 block font-semibold">Sysmon EDR + Inter-PC</span>
-                </div>
-            </div>
-        </div>
-        {% endif %}
 
         <!-- Panel de Inyección de Escenarios -->
         <div class="bg-slate-900 p-6 sm:p-8 rounded-xl shadow-xl border border-slate-800 space-y-6">
@@ -157,9 +45,6 @@
                                 <span id="simpy15-state-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/40 font-bold uppercase tracking-wider">
                                     CONTENEDOR: red-corporativa-15-nodos-simpy
                                 </span>
-                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 font-semibold">
-                                    SEVERIDAD AZUL NORMAL (prob &lt; 0.002)
-                                </span>
                                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20">
                                     SIMPY TIEMPO INDEFINIDO + RUIDO GAUSSIANO
                                 </span>
@@ -168,10 +53,6 @@
                                 </span>
                             </div>
                         </div>
-
-                        <p class="text-xs text-slate-300 mb-3 leading-relaxed">
-                            Ejecuta una simulación discreta <strong>continua por tiempo indefinido con SimPy</strong> dentro del contenedor de arquitectura <code class="text-blue-300 font-mono">red-corporativa-15-nodos-simpy</code>. Participan activamente los <strong>15 dispositivos</strong> (Core Router + Zeek, Router ISP, Partner WAN, 3 Switches L2/L3, 3 Servidores DMZ, 2 Bases de Datos LAN y 4 Workstations) generando tráfico calibrado sobre <strong>CTU-13 / IoT-23</strong> y <strong>Sysmon EVTX</strong> con ruido gaussiano y severidad <strong>Azul Normal (Sin alerta, &lt; 0.2%)</strong>.
-                        </p>
 
                         <!-- Barra de Métricas en Vivo de SimPy (Tiempo Indefinido) -->
                         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-3 text-xs font-mono bg-slate-900/95 p-3 rounded-lg border border-blue-500/30">
@@ -263,44 +144,97 @@
                     </div>
                 </div>
 
-                <!-- Escenario: Tráfico Legítimo Multi-Dispositivo (15 Nodos) -->
-                <div class="p-5 bg-slate-950 rounded-xl border border-emerald-500/30 hover:border-emerald-500/60 transition flex flex-col justify-between col-span-1 md:col-span-3">
+                <!-- Nuevo Escenario: Ataque Completo APT - Cyber Kill Chain Multi-Fase (6 Etapas) -->
+                <div class="p-6 bg-slate-950 rounded-xl border border-orange-500/50 hover:border-orange-400 transition flex flex-col justify-between col-span-1 md:col-span-3 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-red-500/5 rounded-full blur-2xl pointer-events-none"></div>
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <h3 class="font-bold text-emerald-400 text-base">Escenario Principal: Tráfico Legítimo (15 Nodos)</h3>
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                                BENIGNO (prob_anomalia &lt; 0.10)
-                            </span>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+                                <h3 class="font-bold text-orange-400 text-lg">Ataque Completo APT: Cyber Kill Chain Multi-Fase (WAN ➔ DMZ ➔ LAN)</h3>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/40 font-bold uppercase tracking-wider">
+                                    KILL CHAIN 6 ETAPAS
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-semibold">
+                                    SSH (:22) + SMTP (:25) + SMB (:445)
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                                    MITRE: T1595 · T1566 · T1071.002 · T1046 · T1570
+                                </span>
+                            </div>
                         </div>
-                        <p class="text-xs text-slate-400 mb-4">
-                            Simula actividad real en la red corporativa. Todas las estaciones de trabajo (Ventas, Finanzas, RRHH, TI) realizan consultas HTTP a portales DMZ (ERP e Intranet) y sondeo a los switches gestionados.
-                        </p>
+
+                        <!-- Flujo de las 6 Fases del Kill Chain -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-4 text-[11px] font-mono">
+                            <div id="kc-phase-1" class="bg-slate-900/90 p-2.5 rounded-lg border border-emerald-500/30 transition-all duration-300">
+                                <span class="text-emerald-400 font-bold block text-[10px] uppercase">1. Reconocimiento</span>
+                                <span class="text-slate-300 block mt-0.5">185.15.2.2 ➔ DMZ</span>
+                                <span class="text-slate-400 text-[10px]">nmap SYN (T1595)</span>
+                            </div>
+                            <div id="kc-phase-2" class="bg-slate-900/90 p-2.5 rounded-lg border border-sky-500/30 transition-all duration-300">
+                                <span class="text-sky-400 font-bold block text-[10px] uppercase">2. Spearphishing</span>
+                                <span class="text-slate-300 block mt-0.5">WAN ➔ 172.16.0.20:25</span>
+                                <span class="text-slate-400 text-[10px]">CORP-MAIL (T1566.002)</span>
+                            </div>
+                            <div id="kc-phase-3" class="bg-slate-900/90 p-2.5 rounded-lg border border-orange-500/40 transition-all duration-300">
+                                <span class="text-orange-400 font-bold block text-[10px] uppercase">3. Exploit SSH :22</span>
+                                <span class="text-slate-300 block mt-0.5">WAN ➔ 172.16.0.10:22</span>
+                                <span class="text-slate-400 text-[10px]">RCE sshd (T1071.002)</span>
+                            </div>
+                            <div id="kc-phase-4" class="bg-slate-900/90 p-2.5 rounded-lg border border-yellow-500/30 transition-all duration-300">
+                                <span class="text-yellow-400 font-bold block text-[10px] uppercase">4. Descubrimiento</span>
+                                <span class="text-slate-300 block mt-0.5">172.16.0.10 ➔ LAN</span>
+                                <span class="text-slate-400 text-[10px]">Scan Interno (T1046)</span>
+                            </div>
+                            <div id="kc-phase-5" class="bg-slate-900/90 p-2.5 rounded-lg border border-purple-500/40 transition-all duration-300">
+                                <span class="text-purple-400 font-bold block text-[10px] uppercase">5. Mov. Lateral</span>
+                                <span class="text-slate-300 block mt-0.5">PC-TI ➔ 10.20.30.50</span>
+                                <span class="text-slate-400 text-[10px]">SSH/SMB + Mimikatz</span>
+                            </div>
+                            <div id="kc-phase-6" class="bg-slate-900/90 p-2.5 rounded-lg border border-red-500/40 transition-all duration-300">
+                                <span class="text-red-400 font-bold block text-[10px] uppercase">6. Exfiltración DB</span>
+                                <span class="text-slate-300 block mt-0.5">10.20.30.50 ➔ WAN:22</span>
+                                <span class="text-slate-400 text-[10px]">Rclone Dump (S0638)</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <button onclick="lanzarAtaque('normal/multi-device')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-lg transition shadow-lg text-xs flex items-center justify-center gap-2">
-                            <span>⚡</span>
-                            <span>Disparar Tráfico Multi-Dispositivo (15 Nodos)</span>
-                        </button>
-                        <button onclick="lanzarAtaque('normal/switches')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold py-2.5 px-4 rounded-lg transition text-xs flex items-center justify-center gap-2">
-                            <span>🔌</span>
-                            <span>Sondear Switches L2/L3</span>
-                        </button>
-                        <button onclick="lanzarAtaque('normal/network')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold py-2.5 px-3 rounded-lg transition text-xs">
-                            Petición Única (Ventas)
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+                        <span class="text-[11px] font-mono text-slate-400">
+                            🎯 Nodos impactados: <strong class="text-slate-200">PARTNER-EXT (185.15.2.2)</strong>, <strong class="text-slate-200">CORP-MAIL (172.16.0.20)</strong>, <strong class="text-slate-200">SRV-DMZ-INTRANET (172.16.0.10)</strong>, <strong class="text-slate-200">PC-TI-ADMIN (10.20.30.105)</strong> y <strong class="text-slate-200">SRV-DB-PROD (10.20.30.50)</strong>
+                        </span>
+                        <button id="btn-full-killchain" onclick="lanzarAtaqueCompletoKillChain()" class="w-full sm:w-auto bg-gradient-to-r from-orange-600 via-red-600 to-rose-600 hover:from-orange-500 hover:to-rose-500 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-xl text-xs flex items-center justify-center gap-2 flex-shrink-0">
+                            <span>🔥</span>
+                            <span>Lanzar Ataque Completo APT (6 Fases Kill Chain)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Capa Red -->
+                <!-- Capa Red: Reconocimiento -->
                 <div class="p-5 bg-slate-950 rounded-xl border border-red-500/30 hover:border-red-500/60 transition flex flex-col justify-between">
                     <div>
                         <h3 class="font-bold text-red-400 mb-1.5 text-base">Reconocimiento (Red)</h3>
                         <p class="text-xs text-slate-400 mb-4">
-                            Escaneo TCP SYN (`nmap`) y ráfaga de paquetes (`hping3`) desde el segmento WAN hacia la DMZ.
+                            Escaneo de descubrimiento de puertos TCP SYN (`nmap`) hacia `80,445,25,5432` desde el segmento WAN hacia la DMZ (`T1595`).
                         </p>
                     </div>
                     <button onclick="lanzarAtaque('network')" class="w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-2 px-3 rounded-lg transition shadow text-xs">
-                        Lanzar Ataque de Red
+                        Lanzar Escaneo de Red (nmap)
+                    </button>
+                </div>
+
+                <!-- Capa Red: Denegación de Servicio (Impacto) -->
+                <div class="p-5 bg-slate-950 rounded-xl border border-rose-500/30 hover:border-rose-500/60 transition flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-rose-400 mb-1.5 text-base">Denegación de Servicio (Impacto)</h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            Ráfaga volumétrica de conexiones TCP (`hping3` / TCP Flood) desde WAN hacia el puerto 80 de la DMZ (`T1498`).
+                        </p>
+                    </div>
+                    <button onclick="lanzarAtaque('flood')" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 px-3 rounded-lg transition shadow text-xs">
+                        Lanzar Ráfaga DoS (Flood)
                     </button>
                 </div>
 
@@ -544,6 +478,87 @@
                 statusBox.innerHTML += `<div class="text-red-400">&gt; [FALLO DE CONEXIÓN] ${error.message}</div>`;
             }
             statusBox.scrollTop = statusBox.scrollHeight;
+        }
+
+        async function lanzarAtaqueCompletoKillChain() {
+            const statusBox = document.getElementById('status-box');
+            const btn = document.getElementById('btn-full-killchain');
+            const now = () => new Date().toLocaleTimeString();
+            const PHASE_DELAY_MS = 2800; // Delay progresivo de 2.8s (máximo 3s) entre cada fase
+
+            const appendLog = (html) => {
+                statusBox.innerHTML += html;
+                statusBox.scrollTop = statusBox.scrollHeight;
+            };
+
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            // Restablecer estilo visual de las 6 tarjetas de fase
+            for (let i = 1; i <= 6; i++) {
+                const el = document.getElementById(`kc-phase-${i}`);
+                if (el) {
+                    el.style.boxShadow = 'none';
+                    el.style.transform = 'scale(1)';
+                }
+            }
+
+            if (btn) {
+                btn.disabled = true;
+            }
+
+            appendLog(`<div class="text-orange-400 border-t border-slate-700/80 pt-2 mt-2 font-bold">[${now()}] &gt; [ATAQUE COMPLETO APT — 6 FASES PROGRESIVAS] Iniciando cadena de intrusión paso a paso (delay de ${PHASE_DELAY_MS / 1000}s entre fases)...</div>`);
+
+            try {
+                for (let phaseNum = 1; phaseNum <= 6; phaseNum++) {
+                    if (btn) {
+                        btn.innerHTML = `<span>⏳</span><span>Ejecutando Fase ${phaseNum}/6 del Kill Chain...</span>`;
+                    }
+
+                    const boxEl = document.getElementById(`kc-phase-${phaseNum}`);
+                    if (boxEl) {
+                        boxEl.style.boxShadow = '0 0 14px rgba(249, 115, 22, 0.55)';
+                        boxEl.style.transform = 'scale(1.03)';
+                    }
+
+                    const response = await fetch(`/api/attack/full-killchain/phase/${phaseNum}`, { method: 'POST' });
+                    if (!response.ok) {
+                        throw new Error(`Error HTTP en Fase ${phaseNum}: ${response.status}`);
+                    }
+
+                    const res = await response.json();
+                    const p = res.phase_report;
+                    if (p) {
+                        appendLog(
+                            `<div class="text-slate-300 text-[11px] pl-3 border-l-2 border-orange-500/80 my-1">` +
+                            `<span class="text-slate-500">[${now()}]</span> ` +
+                            `<span class="text-orange-300 font-bold">[Fase ${p.phase}/6 - ${p.name}]</span> ` +
+                            `<span class="text-cyan-300">${p.route}</span> | ` +
+                            `<span class="text-amber-300">MITRE: ${p.mitre_technique}</span> | ` +
+                            `<span class="text-rose-300 font-semibold">Severidad XDR: ${p.expected_severity}</span>` +
+                            `</div>`
+                        );
+                    }
+
+                    if (boxEl) {
+                        boxEl.style.transform = 'scale(1)';
+                    }
+
+                    // Esperar 2.8 segundos antes de disparar la siguiente fase (excepto después de la fase 6)
+                    if (phaseNum < 6) {
+                        await sleep(PHASE_DELAY_MS);
+                    }
+                }
+
+                appendLog(`<div class="text-emerald-400 font-bold mt-1">[${now()}] &gt; [KILL CHAIN COMPLETADO] Las 6 fases (Reconocimiento ➔ Spearphishing ➔ Exploit SSH :22 ➔ Descubrimiento ➔ Mov. Lateral ➔ Exfiltración DB) se ejecutaron exitosamente.</div>`);
+                appendLog(`<div class="text-sky-400 text-[11px] font-bold mt-0.5">&gt; ➔ Visualiza la cadena de ataque correlacionada y enlaces en vivo en la Plataforma XDR: <a href="http://localhost:3000" target="_blank" class="underline text-indigo-300">http://localhost:3000</a></div>`);
+            } catch (error) {
+                appendLog(`<div class="text-red-400">&gt; [FALLO DE CONEXIÓN] ${error.message}</div>`);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>🔥</span><span>Lanzar Ataque Completo APT (6 Fases Kill Chain)</span>';
+                }
+            }
         }
     </script>
 </body>

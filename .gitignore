@@ -19,6 +19,17 @@ data/
 Thumbs.db
 Desktop.ini
 
+# Backups
+backend/models_data_backup_v2/
+
 # Emulation Runtime Artifacts
 **/zeek_logs/
 *.stream_state.json
+
+# Volcado local de repomix (puede contener credenciales)
+repomix-output.xml
+
+# Local workspace & delivery artifacts
+.venv/
+doc/
+collector/logs/*.log
