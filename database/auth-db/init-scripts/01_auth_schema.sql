@@ -1,39 +1,43 @@
--- EXTENSIONES
--- Requerido para la generación de UUIDs
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- =====================================================================
+-- 01_auth_schema.sql
+-- Esquema de Identidad, Control de Acceso (RBAC) y Logs del Sistema XDR
+-- =====================================================================
 
--- TABLA DE USUARIOS
--- Almacena la información de identidad y rol para el control de acceso.
-CREATE TABLE users (
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- 1. TABLA DE USUARIOS DE LA PLATAFORMA
+CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    username VARCHAR(100) NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL, -- Almacenado como texto para hashing en backend
-    role VARCHAR(50) NOT NULL CHECK (role IN ('security_analyst', 'sys_admin', 'auditor')),
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    nombre VARCHAR(120) NOT NULL,
+    correo VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL CHECK (role IN ('security_analyst', 'sys_admin')),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- TABLA DE LOGS DE AUDITORÍA
--- Registra acciones críticas y su impacto en el sistema.
-CREATE TABLE audit_logs (
+CREATE INDEX IF NOT EXISTS idx_users_correo ON users(correo);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+
+-- 2. TABLA DE LOGS DEL SISTEMA Y AUDITORÍA
+CREATE TABLE IF NOT EXISTS system_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    componente VARCHAR(50) NOT NULL CHECK (componente IN ('BD', 'API', 'Servidor web', 'Autenticación')),
+    nivel VARCHAR(20) NOT NULL CHECK (nivel IN ('INFO', 'WARNING', 'ERROR')),
+    mensaje TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_system_logs_timestamp ON system_logs(timestamp DESC);
+CREATE INDEX IF NOT EXISTS idx_system_logs_nivel ON system_logs(nivel);
+CREATE INDEX IF NOT EXISTS idx_system_logs_componente ON system_logs(componente);
+
+-- 3. TABLA DE AUDITORÍA DE ACCIONES CRÍTICAS (Compatibilidad con esquema base)
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
     action_description TEXT NOT NULL,
     impact_level VARCHAR(10) NOT NULL CHECK (impact_level IN ('low', 'medium', 'high')),
-    timestamp TIMESTAMPTZ DEFAULT NOW()
+    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
--- ==========================================
--- EJEMPLOS DE INSERCIÓN
--- ==========================================
-
--- Insertando usuarios de ejemplo con diferentes roles
--- Nota: En un entorno real, password_hash contendría el hash real
-INSERT INTO users (username, password_hash, role) VALUES 
-('analista_01', '$2b$12$ExAmPlEHaShFoRAnAlYsT01vErYSeCuRe', 'security_analyst'),
-('admin_sistema', '$2b$12$ExAmPlEHaShFoRAdMiN01vErYSeCuRe', 'sys_admin'),
-('auditor_externo', '$2b$12$ExAmPlEHaShFoRAuDiToR01vErYSeCuRe', 'auditor');
-
--- Ejemplo de un log de auditoría
-INSERT INTO audit_logs (user_id, action_description, impact_level)
-SELECT id, 'Actualización de política de red en firewall perimetral', 'high'
-FROM users WHERE username = 'admin_sistema';
